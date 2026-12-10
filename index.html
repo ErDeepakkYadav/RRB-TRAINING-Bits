@@ -6,231 +6,336 @@
   <title>GDCE / RRB ALP 2026 — CBT Online Examination Portal (649Q)</title>
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --bg: #f1f5f9;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-dark: #0f172a;
+      --primary-soft: #eff6ff;
+      --bg: #f4f6f9;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #475569;
+      --text-secondary: #334155;
+      --muted: #64748b;
       --border: #cbd5e1;
+      --border-soft: #e2e8f0;
       --green: #15803d;
       --green-bg: #dcfce7;
       --red: #b91c1c;
       --red-bg: #fee2e2;
-      --amber: #d97706;
+      --amber: #b45309;
       --amber-bg: #fef3c7;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); line-height: 1.45; }
-    button, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: rgba(29,78,216,0.12); }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, label, select, input {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(30, 64, 175, 0.1);
+    }
     .main-wrap { flex: 1; }
     .header {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #1e3a8a 100%);
       color: #fff;
-      padding: 15px 14px;
+      padding: 18px 16px 16px;
       text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      border-bottom: 3px solid #3b82f6;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
     }
-    .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
-    .header p { margin: 4px 0 0; font-size: 12.5px; color: #cbd5e1; }
+    .header-kicker {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+    .header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .header p { margin: 5px 0 0; font-size: 12.5px; color: #cbd5e1; font-weight: 500; }
+
     .sticky-bar {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #fff;
-      padding: 8px 11px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      padding: 9px 12px 7px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
     .sticky-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
     .sticky-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       font-size: 12.5px;
       font-weight: 600;
+    }
+    .prog-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.25s ease;
     }
     .timers-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .timer-pill {
       background: #1e293b;
       border: 1px solid #475569;
       color: #fbbf24;
-      padding: 3px 10px;
-      border-radius: 16px;
+      padding: 4px 11px;
+      border-radius: 20px;
       font-size: 13.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.3px;
     }
     .timer-pill.waiting { color: #93c5fd; border-color: #3b82f6; }
     .timer-pill.done { color: #4ade80; border-color: #22c55e; }
-    .timer-pill.danger { color: #f87171; border-color: #ef4444; animation: pulse 1s infinite; }
-    @keyframes pulse { 50% { opacity: 0.6; } }
+    .timer-pill.danger { color: #fca5a5; background: rgba(185, 28, 28, 0.28); border-color: #ef4444; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.65; } }
     .mini-btn {
       background: #1e293b;
-      color: #e2e8f0;
+      color: #f1f5f9;
       border: 1px solid #475569;
-      padding: 5px 10px;
-      border-radius: 6px;
+      padding: 6px 11px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
+    .mini-btn:hover { background: #334155; border-color: #64748b; }
     .mini-btn.accent { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    .mini-btn.accent:hover { background: #2563eb; }
     .mini-btn.green { background: #15803d; border-color: #22c55e; color: #fff; }
-    .container { max-width: 860px; margin: 14px auto; padding: 0 12px 28px; }
+    .mini-btn.green:hover { background: #16a34a; }
+
+    .container { max-width: 880px; margin: 16px auto; padding: 0 12px 32px; }
     .card {
       background: var(--card);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-soft);
     }
+    .card-q {
+      border-left: 4px solid #cbd5e1;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-q.q-answered { border-left-color: #2563eb; }
+    .card-q.q-marked { border-left-color: #f59e0b; }
+
+    .section-heading {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .req-star { color: #dc2626; font-weight: 700; }
+
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 12px;
+      gap: 12px 14px;
     }
-    @media (max-width: 580px) {
+    @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 15px 14px; }
     }
     .field-group { display: flex; flex-direction: column; }
-    label.field-label { display: block; font-weight: 600; font-size: 13.5px; margin: 4px 0 5px; color: #1e293b; }
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin: 2px 0 5px;
+      color: var(--text-secondary);
+    }
     input[type="text"], input[type="email"], input[type="number"], input[type="datetime-local"], select {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14.5px;
       background: #fff;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.13);
+    }
     select { cursor: pointer; }
+
     .btn {
       display: block;
       width: 100%;
       padding: 13px 18px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--primary);
       color: #fff;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 14px;
       text-align: center;
+      letter-spacing: 0.15px;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 6px rgba(30, 64, 175, 0.22);
     }
-    .btn:active { transform: scale(0.99); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn-green { background: var(--green); box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22); }
+    .btn-green:hover:not(:disabled) { background: #166534; }
+    .btn-red { background: var(--red); box-shadow: 0 2px 6px rgba(185, 28, 28, 0.22); }
+    .btn-red:hover:not(:disabled) { background: #991b1b; }
     .btn-outline {
       background: #fff;
       color: var(--primary);
       border: 1.5px solid var(--primary);
       margin-top: 0;
-      padding: 10px 12px;
+      padding: 10px 14px;
       font-size: 14px;
+      box-shadow: none;
     }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
     .schedule-box {
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    .schedule-box.live { background: #dcfce7; border: 1.5px solid #4ade80; color: #14532d; }
-    .schedule-box.upcoming { background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f; }
-    .schedule-box.ended { background: #fee2e2; border: 1.5px solid #f87171; color: #7f1d1d; }
+    .schedule-box.live { background: #f0fdf4; border: 1.5px solid #4ade80; color: #14532d; }
+    .schedule-box.upcoming { background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f; }
+    .schedule-box.ended { background: #fef2f2; border: 1.5px solid #f87171; color: #7f1d1d; }
     .schedule-box.practice { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
     .sched-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px 12px;
-      margin-top: 8px;
+      gap: 6px 14px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
       font-size: 12.5px;
     }
     @media (max-width: 520px) {
       .sched-grid { grid-template-columns: 1fr; }
     }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
     .preset-chip {
-      padding: 4px 9px;
-      border-radius: 14px;
-      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
       background: #f8fafc;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      color: #1e293b;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
     }
-    .preset-chip:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+    .preset-chip:hover { background: var(--primary-soft); border-color: #3b82f6; color: var(--primary); }
+
     /* 17-SET GRID & BANNERS */
     .set-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
       gap: 6px;
       margin-bottom: 12px;
     }
     .set-chip {
       padding: 7px 6px;
       border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border);
       background: #f8fafc;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      color: #1e293b;
+      color: var(--text-secondary);
       text-align: center;
       line-height: 1.3;
+      transition: all 0.14s ease;
     }
-    .set-chip.active { border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 2px rgba(29,78,216,0.2); }
-    .set-chip.running { border-color: #f59e0b; background: #fffbeb; }
+    .set-chip:hover { border-color: #60a5fa; background: #eff6ff; }
+    .set-chip.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.18); }
+    .set-chip.running { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
     .set-chip.submitted { border-color: #22c55e; background: #dcfce7; color: #14532d; }
-    .set-chip .sub-meta { display: block; font-size: 10.5px; font-weight: 500; color: #475569; margin-top: 2px; }
-    .set-chip.submitted .sub-meta { color: #15803d; font-weight: 700; }
+    .set-chip .sub-meta { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .set-chip.submitted .sub-meta { color: var(--green); font-weight: 700; }
+
     .jump-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
-    .jump-row input { max-width: 165px; padding: 7px 10px; font-size: 14px; }
+    .jump-row input { max-width: 175px; padding: 7px 10px; font-size: 13.5px; }
     .jump-row button {
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 8px;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
       cursor: pointer;
     }
     .sec-banner {
-      background: #e0e7ff;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #bfdbfe;
       color: #1e3a8a;
-      padding: 11px 14px;
+      padding: 12px 15px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 14.5px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
     .status-tag {
       font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 16px;
       background: #fff;
-      color: #1d4ed8;
+      color: var(--primary);
       border: 1px solid #93c5fd;
     }
     .status-tag.live { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
@@ -238,20 +343,22 @@
     .info-strip {
       background: #eff6ff;
       border-left: 4px solid var(--primary);
-      padding: 10px 12px;
-      border-radius: 6px;
+      padding: 11px 13px;
+      border-radius: 8px;
       font-size: 13px;
       color: #1e3a8a;
       margin-bottom: 12px;
+      line-height: 1.5;
     }
+
     .palette {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
       gap: 5px;
       max-height: 210px;
       overflow-y: auto;
-      padding: 6px;
-      border: 1px solid #e2e8f0;
+      padding: 8px;
+      border: 1px solid var(--border-soft);
       border-radius: 8px;
       background: #f8fafc;
     }
@@ -261,17 +368,20 @@
     .pal-btn {
       padding: 6px 0;
       border: 1px solid var(--border);
-      border-radius: 5px;
+      border-radius: 6px;
       background: #fff;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      color: var(--text);
+      color: var(--text-secondary);
+      transition: all 0.12s ease;
     }
-    .pal-btn.answered { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+    .pal-btn:hover { border-color: var(--primary); }
+    .pal-btn.answered { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
     .pal-btn.marked { background: var(--amber-bg); border-color: #f59e0b; color: #92400e; }
-    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .q-num { font-size: 12px; font-weight: 700; color: var(--primary); }
+
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
+    .q-num { font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: 0.2px; }
     .q-actions { display: flex; gap: 8px; align-items: center; }
     .act-btn {
       background: none;
@@ -281,24 +391,28 @@
       color: var(--muted);
       cursor: pointer;
       text-decoration: underline;
+      font-weight: 600;
     }
-    .act-btn.act-mark { color: var(--amber); font-weight: 600; text-decoration: none; }
-    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+    .act-btn:hover { color: var(--text); }
+    .act-btn.act-mark { color: var(--amber); font-weight: 700; text-decoration: none; }
+    .q-text { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--text); line-height: 1.5; }
     .opt {
       display: flex;
       align-items: flex-start;
-      padding: 10px 12px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 8px;
-      margin-bottom: 7px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 9px;
+      margin-bottom: 8px;
       cursor: pointer;
       font-size: 14.5px;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
     .opt:hover { background: #f8fafc; border-color: #93c5fd; }
-    .opt.selected { background: #eff6ff; border-color: #2563eb; }
-    .opt input { margin: 3px 10px 0 0; transform: scale(1.15); accent-color: #1d4ed8; }
+    .opt.selected { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; font-weight: 500; }
+    .opt input { margin: 3px 10px 0 0; transform: scale(1.15); accent-color: var(--primary); }
     .opt.rev-correct { background: var(--green-bg); border-color: #4ade80; color: #14532d; font-weight: 600; }
     .opt.rev-wrong { background: var(--red-bg); border-color: #f87171; color: #7f1d1d; }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -307,41 +421,53 @@
     }
     .stat-card {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-soft);
+      border-top: 3px solid #cbd5e1;
       border-radius: 10px;
-      padding: 12px;
+      padding: 12px 10px;
       text-align: center;
     }
-    .stat-val { font-size: 20px; font-weight: 800; }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-card.st-blue { border-top-color: #2563eb; }
+    .stat-card.st-green { border-top-color: #16a34a; }
+    .stat-card.st-amber { border-top-color: #d97706; }
+    .stat-card.st-red { border-top-color: #dc2626; }
+    .stat-card.st-slate { border-top-color: #334155; }
+    .stat-val { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
     .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .flt-btn {
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 20px;
-      border: 1.5px solid #cbd5e1;
+      border: 1.5px solid var(--border);
       background: #fff;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
     }
     .flt-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 12px;
       font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.2px;
     }
     .badge-ok { background: var(--green-bg); color: var(--green); }
     .badge-no { background: var(--red-bg); color: var(--red); }
     .badge-warn { background: var(--amber-bg); color: #92400e; }
     .badge-skip { background: #e2e8f0; color: #475569; }
+
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 14px;
+      padding: 4px 11px;
+      border-radius: 16px;
       font-size: 12px;
       font-weight: 700;
       margin-bottom: 10px;
@@ -350,25 +476,40 @@
     .sync-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
     .sync-wait { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .sync-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; cursor: pointer; }
+
     /* ADMIN STYLES */
-    .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
     .atab-btn {
       padding: 10px;
-      border-radius: 8px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      color: #1e293b;
+      color: var(--muted);
+      transition: all 0.15s ease;
     }
-    .atab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .admin-banner { padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px; line-height: 1.45; }
-    .admin-banner.live { background: #dcfce7; border: 1px solid #4ade80; color: #14532d; }
-    .admin-banner.local { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .atab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .admin-banner { padding: 10px 13px; border-radius: 9px; font-size: 12.5px; margin-bottom: 14px; line-height: 1.5; }
+    .admin-banner.live { background: #f0fdf4; border: 1px solid #4ade80; color: #14532d; }
+    .admin-banner.local { background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; }
     .admin-btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .abtn {
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: none;
       font-size: 13px;
@@ -376,10 +517,14 @@
       cursor: pointer;
       color: #fff;
       background: var(--primary);
+      transition: opacity 0.14s ease, transform 0.1s ease;
     }
+    .abtn:hover { opacity: 0.92; }
+    .abtn:active { transform: scale(0.98); }
     .abtn.green { background: var(--green); }
     .abtn.red { background: var(--red); }
     .abtn.slate { background: #334155; }
+
     .link-output-box {
       background: #f0fdf4;
       border: 1.5px solid #4ade80;
@@ -389,36 +534,42 @@
     }
     .link-url-box {
       width: 100%;
-      padding: 9px;
+      padding: 10px;
       font-size: 12.5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       border: 1px solid #86efac;
-      border-radius: 6px;
+      border-radius: 7px;
       background: #fff;
-      color: #0f172a;
+      color: var(--text);
       word-break: break-all;
-      margin: 6px 0 10px;
+      margin: 8px 0 11px;
     }
     table.sec-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-    table.sec-tbl th, table.sec-tbl td { border: 1px solid #e2e8f0; padding: 7px 6px; text-align: left; vertical-align: top; }
-    table.sec-tbl th { background: #f1f5f9; font-weight: 700; }
+    table.sec-tbl th, table.sec-tbl td { border: 1px solid var(--border-soft); padding: 8px 7px; text-align: left; vertical-align: top; }
+    table.sec-tbl th { background: #f8fafc; font-weight: 700; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+    table.sec-tbl tbody tr:hover { background: #f8fafc; }
+
     .tbl-btn {
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
       border: 1px solid var(--primary);
-      background: #eff6ff;
+      background: var(--primary-soft);
       color: var(--primary);
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       margin-bottom: 3px;
+      transition: background 0.12s;
     }
+    .tbl-btn:hover { background: #dbeafe; }
     .tbl-btn.del { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
+    .tbl-btn.del:hover { background: #fecaca; }
+
     .rank-badge {
       display: inline-block;
-      min-width: 26px;
+      min-width: 28px;
       text-align: center;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 10px;
       font-weight: 800;
       font-size: 12px;
@@ -428,30 +579,32 @@
     .rank-1 { background: #fef08a; color: #854d0e; }
     .rank-2 { background: #e2e8f0; color: #334155; }
     .rank-3 { background: #fed7aa; color: #9a3412; }
+
     .detail-list {
-      max-height: 310px;
+      max-height: 320px;
       overflow-y: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
       margin-bottom: 14px;
     }
     .detail-row {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 8px 11px;
       font-size: 13px;
       border-bottom: 1px solid #f1f5f9;
     }
     .detail-row:last-child { border-bottom: none; }
+
     .pwd-wrap { position: relative; margin-bottom: 12px; }
     .pin-input {
       width: 100%;
-      padding: 12px 54px 12px 14px;
+      padding: 12px 58px 12px 14px;
       font-size: 16px;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-align: left;
-      border: 2px solid #cbd5e1;
+      border: 1.5px solid var(--border);
       border-radius: 8px;
       font-weight: 600;
     }
@@ -463,16 +616,19 @@
       background: #e2e8f0;
       border: none;
       border-radius: 6px;
-      padding: 5px 8px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 700;
-      color: #1e293b;
+      color: var(--text-secondary);
       cursor: pointer;
     }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       z-index: 9999;
       display: flex;
       align-items: center;
@@ -485,25 +641,26 @@
       border-radius: 14px;
       max-width: 440px;
       width: 100%;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.3);
     }
-    .modal-title { margin: 0 0 8px; font-size: 17px; color: #0f172a; }
-    .modal-msg { margin: 0 0 16px; font-size: 14px; color: #334155; line-height: 1.5; }
+    .modal-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: var(--text); }
+    .modal-msg { margin: 0 0 16px; font-size: 14px; color: var(--text-secondary); line-height: 1.55; }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-btns.single { grid-template-columns: 1fr; }
     .modal-btn {
       padding: 11px 14px;
       border-radius: 8px;
       border: none;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .modal-btn.cancel { background: #e2e8f0; color: #1e293b; }
-    .modal-btn.confirm-green { background: #15803d; color: #fff; }
-    .modal-btn.confirm-red { background: #b91c1c; color: #fff; }
-    .modal-btn.confirm-blue { background: #1d4ed8; color: #fff; }
+    .modal-btn.cancel { background: #e2e8f0; color: var(--text-secondary); }
+    .modal-btn.confirm-green { background: var(--green); color: #fff; }
+    .modal-btn.confirm-red { background: var(--red); color: #fff; }
+    .modal-btn.confirm-blue { background: var(--primary); color: #fff; }
+
     .copy-fallback {
       width: 100%;
       margin-top: 8px;
@@ -512,80 +669,71 @@
       border: 1.5px solid #94a3b8;
       border-radius: 8px;
       background: #f8fafc;
-      color: #0f172a;
+      color: var(--text);
       min-height: 92px;
     }
     .hidden { display: none !important; }
     .err-msg { color: var(--red); font-size: 13.5px; font-weight: 600; margin-top: 8px; }
-    .toast-ok { text-align: center; color: #15803d; font-weight: 600; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .toast-ok { text-align: center; color: var(--green); font-weight: 600; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
     .site-footer {
-      background: #0f172a;
+      background: #0b1120;
       color: #cbd5e1;
       text-align: center;
-      padding: 14px 12px;
-      font-size: 13.5px;
+      padding: 15px 12px;
+      font-size: 13px;
       border-top: 2px solid #1e3a8a;
       margin-top: auto;
     }
     .site-footer a { color: #38bdf8; font-weight: 700; text-decoration: underline; }
+    .site-footer a:hover { color: #7dd3fc; }
     .admin-trigger {
       display: inline-block;
-      margin-left: 10px;
-      padding: 3px 9px;
-      border-radius: 12px;
-      border: 1px solid #475569;
+      margin-left: 12px;
+      padding: 4px 10px;
+      border-radius: 14px;
+      border: 1px solid #334155;
       background: #1e293b;
       color: #e2e8f0;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s;
     }
+    .admin-trigger:hover { background: #334155; }
 
     /* TEST-WISE FOLDER CARDS */
-    .test-folder-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .test-folder-list { display: flex; flex-direction: column; gap: 11px; margin-top: 10px; }
     .test-folder-card {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-left: 4px solid var(--primary);
       border-radius: 10px;
-      padding: 13px;
-      transition: border-color 0.15s;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .test-folder-card:hover { border-color: #3b82f6; }
-    .tf-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .tf-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .test-folder-card:hover { border-color: #3b82f6; box-shadow: var(--shadow-md); }
+    .tf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .tf-title { font-size: 15px; font-weight: 800; color: var(--text); }
     .tf-id {
       display: inline-block;
       font-size: 11px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #e2e8f0;
-      color: #334155;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
       padding: 2px 7px;
       border-radius: 6px;
       margin-left: 6px;
       font-weight: 700;
     }
-    .tf-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
-    .tf-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 9px 0;
-    }
+    .tf-meta { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+    .tf-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
     .tf-pill {
       font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 14px;
       background: #eff6ff;
       color: #1e40af;
@@ -593,17 +741,19 @@
     }
     .tf-pill.green { background: #dcfce7; color: #166534; border-color: #86efac; }
     .tf-pill.amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    .tf-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 6px;
-    }
+    .tf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .tf-detail-hdr {
-      background: #eff6ff;
-      border: 1.5px solid #93c5fd;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 1.5px solid #bfdbfe;
       border-radius: 10px;
-      padding: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .rs-heading-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 13px;
       margin-bottom: 12px;
     }
 
@@ -612,11 +762,11 @@
       background: linear-gradient(135deg, #eff6ff, #dbeafe);
       border: 2px solid #3b82f6;
       border-radius: 12px;
-      padding: 16px 12px;
-      margin: 10px 0 14px;
+      padding: 18px 14px;
+      margin: 12px 0 14px;
     }
     .wait-clock {
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 900;
       color: #1e3a8a;
       font-variant-numeric: tabular-nums;
@@ -625,32 +775,34 @@
     }
     .wait-cand-box {
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       text-align: left;
       font-size: 13px;
-      color: #1e293b;
-      line-height: 1.55;
+      color: var(--text-secondary);
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
   <div class="main-wrap">
     <div class="header">
-      <h1 id="headerTitle">GDCE / RRB ALP 2026 — Master 649Q Set-Wise CBT Portal</h1>
-      <p id="headerSub">17 Sets (40Q/Set • 20 Min/Set) • Overall Limit: 1–6 Hours • Timer Starts After Login</p>
+      <div class="header-kicker">Indian Railways • Computer Based Test Portal</div>
+      <h1 id="headerTitle">GDCE / RRB ALP 2026 — Online CBT Examination Portal</h1>
+      <p id="headerSub">649 Verified Question Bank • 17 Practice Sets (40Q / 20 Min per Set) • Overall Limit: 1–6 Hours</p>
     </div>
 
     <!-- STICKY BAR: SCHEDULED RANDOM EXAM MODE -->
     <div id="schedStickyBar" class="sticky-bar hidden">
       <div class="sticky-inner">
         <div class="sticky-row">
-          <div>Ans: <span id="ansCount">0</span>/<span id="totalQSticky">40</span></div>
-          <button type="button" class="mini-btn" onclick="toggleSchedPalette()">Palette ▾</button>
-          <div id="timerPill" class="timer-pill">20:00</div>
-          <button type="button" class="mini-btn green" onclick="confirmSubmitSchedExam()">Submit</button>
+          <div>Answered: <span id="ansCount">0</span> / <span id="totalQSticky">40</span></div>
+          <button type="button" class="mini-btn" onclick="toggleSchedPalette()">Question Palette ▾</button>
+          <div id="timerPill" class="timer-pill" aria-live="polite">20:00</div>
+          <button type="button" class="mini-btn green" onclick="confirmSubmitSchedExam()">Submit Exam</button>
         </div>
+        <div class="prog-track"><div id="schedProgFill" class="prog-fill"></div></div>
       </div>
     </div>
 
@@ -660,7 +812,7 @@
         <div class="sticky-row">
           <div id="stickySetInfo">Set 1: 0/40</div>
           <div class="timers-group">
-            <span id="setTimerPill" class="timer-pill waiting">Set: 20:00 (Wait)</span>
+            <span id="setTimerPill" class="timer-pill waiting" aria-live="polite">Set: 20:00 (Ready)</span>
             <span id="overallTimerPill" class="timer-pill waiting">Total: 03:00:00</span>
           </div>
         </div>
@@ -671,6 +823,7 @@
             <button type="button" class="mini-btn accent" onclick="openOverallDashboard()">Overall Result</button>
           </div>
         </div>
+        <div class="prog-track"><div id="setProgFill" class="prog-fill"></div></div>
       </div>
     </div>
 
@@ -746,7 +899,7 @@
             <option value="6">6 Hours (360 Minutes)</option>
           </select>
           <div style="font-size:12px; color:#475569; margin-top:5px;">
-            ⏱ All 17 Sets (40Q/set, 20 Min/set) unlock after login. Each set's 20-minute timer starts only when you attempt your 1st question in that set.
+            All 17 sets (40 questions per set, 20 minutes per set) become accessible immediately after login. Each set's 20-minute countdown begins only upon attempting the first question in that set.
           </div>
         </div>
 
@@ -780,7 +933,7 @@
 
         <div id="activeSetArea">
           <div id="firstAttemptNotice" class="info-strip">
-            ⏱ <strong>20-Minute Set Timer Ready:</strong> The 20:00 countdown for this set will start automatically as soon as you select your <strong>first answer</strong> in this set.
+            <strong>20-Minute Set Timer Ready:</strong> The 20:00 countdown for this set will commence automatically upon selecting your first answer.
           </div>
           <div id="setQuestionsContainer"></div>
           <div class="card">
@@ -798,19 +951,19 @@
             <p id="setResMeta" style="font-weight:600; color:#1e293b; font-size:13.5px; margin:4px 0 8px;"></p>
             <div id="setSyncStatus"></div>
             <div class="stats-grid">
-              <div class="stat-card">
+              <div class="stat-card st-blue">
                 <div class="stat-val" id="setResScore" style="color:#1d4ed8;">0 / 40</div>
                 <div class="stat-lbl">Set Score (<span id="setResPct">0%</span>)</div>
               </div>
-              <div class="stat-card">
+              <div class="stat-card st-slate">
                 <div class="stat-val" id="setResTime" style="color:#0f172a;">00:00</div>
                 <div class="stat-lbl">Time Taken (of 20:00)</div>
               </div>
-              <div class="stat-card">
+              <div class="stat-card st-green">
                 <div class="stat-val" id="setResCorrect" style="color:#15803d;">0</div>
                 <div class="stat-lbl">Correct</div>
               </div>
-              <div class="stat-card">
+              <div class="stat-card st-red">
                 <div class="stat-val" id="setResWrong" style="color:#b91c1c;">0</div>
                 <div class="stat-lbl">Wrong (<span id="setResSkip">0</span> Skipped)</div>
               </div>
@@ -844,19 +997,19 @@
           <p id="ovMeta" style="font-weight:600; color:#1e293b; font-size:13.5px; margin:4px 0 8px;"></p>
           <div id="ovSyncStatus"></div>
           <div class="stats-grid">
-            <div class="stat-card">
+            <div class="stat-card st-blue">
               <div class="stat-val" id="ovScore" style="color:#1d4ed8;">0 / 649</div>
               <div class="stat-lbl">Submitted Score (<span id="ovPct">0%</span>)</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-slate">
               <div class="stat-val" id="ovSetsDone" style="color:#0f172a;">0 / 17</div>
               <div class="stat-lbl">Sets Submitted • Time: <span id="ovTime">00:00:00</span></div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-green">
               <div class="stat-val" id="ovCorrect" style="color:#15803d;">0</div>
               <div class="stat-lbl">Total Correct</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-red">
               <div class="stat-val" id="ovWrong" style="color:#b91c1c;">0</div>
               <div class="stat-lbl">Wrong (<span id="ovSkip">0</span> Skipped in submitted)</div>
             </div>
@@ -900,7 +1053,7 @@
           <div id="waitCandBox" class="wait-cand-box"></div>
 
           <div class="info-strip" style="text-align:left; margin-top:12px; margin-bottom:12px;">
-            ✅ <strong>Waiting Mode Active:</strong> Jaise hi fixed Start Time hoga, sabhi trainees ka exam <strong>ek saath automatically start</strong> ho jayega aur fixed End Time par <strong>ek saath auto-submit</strong> hoga. Is screen ko open rakhein.
+            <strong>Waiting Room Active:</strong> As soon as the scheduled start time is reached, the examination will commence automatically for all logged-in candidates simultaneously and will auto-submit at the scheduled end time. Please keep this browser tab open.
           </div>
 
           <button type="button" class="btn btn-outline" onclick="exitWaitingRoomToEdit()">← Edit Login Details</button>
@@ -933,19 +1086,19 @@
           <div id="syncBadgeBox"></div>
 
           <div class="stats-grid">
-            <div class="stat-card">
+            <div class="stat-card st-blue">
               <div class="stat-val" id="resScore" style="color:#1d4ed8;">0 / 40</div>
               <div class="stat-lbl">Score (<span id="resPct">0%</span>)</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-slate">
               <div class="stat-val" id="resTime" style="color:#0f172a;">00:00</div>
               <div class="stat-lbl">Time Taken</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-green">
               <div class="stat-val" id="resCorrect" style="color:#15803d;">0</div>
               <div class="stat-lbl">Correct Answers</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card st-red">
               <div class="stat-val" id="resWrong" style="color:#b91c1c;">0</div>
               <div class="stat-lbl">Wrong (<span id="resSkip">0</span> Skipped)</div>
             </div>
@@ -1044,7 +1197,7 @@
               <div class="field-group">
                 <label class="field-label" for="admEndDt">Exam End Date &amp; Time (Fixed Auto-Submit)</label>
                 <input type="datetime-local" id="admEndDt" readonly style="background:#f1f5f9; color:#334155; cursor:not-allowed;">
-                <span style="font-size:11.5px; color:#475569; margin-top:4px;">⏱ Fixed Exam Window = Start Time + Duration. Early login par Waiting Timer dikhega; late join par kam time milega; sabka auto-submit ek saath End Time par hoga.</span>
+                <span style="font-size:11.5px; color:#475569; margin-top:4px;">Automatically calculated as Start Time + Duration. Early logins enter the Waiting Room; late entries receive only the remaining time; all sessions auto-submit simultaneously at the scheduled End Time.</span>
               </div>
             </div>
 
@@ -1084,11 +1237,11 @@
             <!-- LEVEL 1: ALL TESTS FOLDER LIST -->
             <div id="admTestListView">
               <div class="stats-grid">
-                <div class="stat-card">
+                <div class="stat-card st-slate">
                   <div class="stat-val" id="admTotalTests" style="color:#0f172a;">0</div>
                   <div class="stat-lbl">Total Tests / Folders</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card st-blue">
                   <div class="stat-val" id="admAllTrainees" style="color:#1d4ed8;">0</div>
                   <div class="stat-lbl">Total Trainee Entries</div>
                 </div>
@@ -1122,7 +1275,7 @@
               </div>
 
               <!-- RESULT SHEET HEADING (Batch Name, Test No, Date, Time) -->
-              <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:11px 12px; margin-bottom:12px;">
+              <div class="rs-heading-box">
                 <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">📋 Result Sheet Heading (Included on Top of CSV &amp; Print Sheet)</div>
                 <div class="form-grid">
                   <div class="field-group">
@@ -1145,19 +1298,19 @@
               </div>
 
               <div class="stats-grid">
-                <div class="stat-card">
+                <div class="stat-card st-blue">
                   <div class="stat-val" id="tdTotalCand" style="color:#1d4ed8;">0</div>
                   <div class="stat-lbl">Trainees in This Test</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card st-green">
                   <div class="stat-val" id="tdTopScore" style="color:#15803d;">0</div>
                   <div class="stat-lbl">Highest Score</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card st-amber">
                   <div class="stat-val" id="tdAvgPct" style="color:#d97706;">0%</div>
                   <div class="stat-lbl">Average Accuracy</div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card st-slate">
                   <div class="stat-val" id="tdAutoCount" style="color:#0f172a;">0</div>
                   <div class="stat-lbl">Auto / Manual Submits</div>
                 </div>
@@ -1597,14 +1750,14 @@
         banner.className = "schedule-box upcoming";
         banner.innerHTML =
           `<strong>⏳ Scheduled Exam: ${escapeHtml(scheduledExam.t)}</strong><br>` +
-          `Exam starts in <strong>${formatSmartTime(waitSec)}</strong>. Aap abhi <b>Login karke Waiting Room</b> mein ja sakte hain — exact start time par sabka exam <b>ek saath start</b> hoga.${metaHtml}`;
+          `Examination begins in <strong>${formatSmartTime(waitSec)}</strong>. You may log in now to enter the <b>Waiting Room</b> — the examination will commence automatically for all candidates at the scheduled start time.${metaHtml}`;
         btn.disabled = false;
         btn.textContent = `Login & Enter Waiting Room (Starts in ${formatSmartTime(waitSec)})`;
       } else if (now >= eTs) {
         banner.className = "schedule-box ended";
         banner.innerHTML =
           `<strong>🔒 Exam Ended: ${escapeHtml(scheduledExam.t)}</strong><br>` +
-          `Fixed exam time <b>${formatDateTime(eTs)}</b> par khatam ho gaya hai. Naye attempts band hain (agar aapne is phone par submit kiya tha toh CMS ID daal kar scorecard dekh sakte hain).${metaHtml}`;
+          `The scheduled examination window concluded at <b>${formatDateTime(eTs)}</b>. New attempts are now closed. Candidates who submitted from this device may enter their CMS ID to view their scorecard.${metaHtml}`;
         btn.disabled = false;
         btn.textContent = "Check Submitted Scorecard / Exam Ended";
       } else {
@@ -1612,7 +1765,7 @@
         banner.className = "schedule-box live";
         banner.innerHTML =
           `<strong>🟢 LIVE EXAM: ${escapeHtml(scheduledExam.t)}</strong><br>` +
-          `Exam chal raha hai! Fixed end time <b>${formatTimeOnly(eTs)}</b> hai (Remaining: <b>${formatSmartTime(leftWinSec)}</b>). Late join karne par sirf bacha hua time milega aur sabka auto-submit ek saath hoga.${metaHtml}`;
+          `The examination is currently live. Scheduled end time is <b>${formatTimeOnly(eTs)}</b> (Time Remaining: <b>${formatSmartTime(leftWinSec)}</b>). Late entrants will receive only the remaining time, and all sessions will auto-submit simultaneously at closing.${metaHtml}`;
         btn.disabled = false;
         btn.textContent = `Login & Join Live Exam (${formatSmartTime(leftWinSec)} Remaining)`;
       }
@@ -1644,7 +1797,7 @@
       const cmsId = document.getElementById("candCms").value.trim().toUpperCase();
       const division = document.getElementById("candDiv").value.trim().toUpperCase();
       const designation = document.getElementById("candDesig").value.trim();
-      const email = document.getElementById("candEmail").value.trim();
+      const email = document.getElementById("candEmail").value.trim().toLowerCase();
       const course = document.getElementById("candCourse").value.trim();
       const errEl = document.getElementById("startErr");
 
@@ -1813,7 +1966,10 @@
     function updateSetStickyBar() {
       const s = SETS[currentSetIdx];
       const st = setStates[currentSetIdx];
-      document.getElementById("stickySetInfo").textContent = `${s.name}: ${countSetAnswered(currentSetIdx)}/${s.count}`;
+      const curAnsCnt = countSetAnswered(currentSetIdx);
+      document.getElementById("stickySetInfo").textContent = `${s.name}: ${curAnsCnt}/${s.count} Answered`;
+      const spFill = document.getElementById("setProgFill");
+      if (spFill) spFill.style.width = `${Math.round((curAnsCnt / Math.max(1, s.count)) * 100)}%`;
 
       const setPill = document.getElementById("setTimerPill");
       setPill.classList.remove("waiting", "done", "danger");
@@ -1822,7 +1978,7 @@
         setPill.textContent = `${s.name}: Submitted ✓`;
       } else if (!st.started) {
         setPill.classList.add("waiting");
-        setPill.textContent = `${s.name}: 20:00 (Wait)`;
+        setPill.textContent = `${s.name}: 20:00 (Ready)`;
       } else {
         setPill.textContent = `${s.name}: ${formatMS(st.remainingSec)}`;
         if (st.remainingSec <= 120) setPill.classList.add("danger");
@@ -1921,7 +2077,7 @@
         const localNo = idx - s.start + 1;
         const item = QUESTIONS[idx];
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card card-q" + (swMarkedSet[idx] ? " q-marked" : (swUserAnswers[idx] !== undefined ? " q-answered" : ""));
         card.id = "sqcard_" + idx;
 
         const chosen = swUserAnswers[idx];
@@ -2004,10 +2160,17 @@
 
     function updateSetPalBtn(gIdx) {
       const btn = document.getElementById("spal_" + gIdx);
-      if (!btn) return;
-      btn.classList.remove("answered", "marked");
-      if (swMarkedSet[gIdx]) btn.classList.add("marked");
-      else if (swUserAnswers[gIdx] !== undefined) btn.classList.add("answered");
+      if (btn) {
+        btn.classList.remove("answered", "marked");
+        if (swMarkedSet[gIdx]) btn.classList.add("marked");
+        else if (swUserAnswers[gIdx] !== undefined) btn.classList.add("answered");
+      }
+      const card = document.getElementById("sqcard_" + gIdx);
+      if (card) {
+        card.classList.remove("q-answered", "q-marked");
+        if (swMarkedSet[gIdx]) card.classList.add("q-marked");
+        else if (swUserAnswers[gIdx] !== undefined) card.classList.add("q-answered");
+      }
     }
 
     function toggleSetNavCard() {
@@ -2528,11 +2691,11 @@
         const lateTxt = lateMins > 0 ? `${lateMins}m ${lateRem}s` : `${lateRem}s`;
         timerInfoEl.style.color = "#b45309";
         timerInfoEl.textContent =
-          `⚠️ Late Entry (${lateTxt} late) • Fixed End Time: ${formatTimeOnly(scheduledExam.e)} (Sabka exam ek saath auto-submit hoga)`;
+          `Late Entry (${lateTxt} past start time) • Scheduled End Time: ${formatTimeOnly(scheduledExam.e)} • Synchronized Auto-Submit`;
       } else {
         timerInfoEl.style.color = "#1e40af";
         timerInfoEl.textContent =
-          `⏱ Fixed Exam Window: ${formatTimeOnly(scheduledExam.s)} – ${formatTimeOnly(scheduledExam.e)} • Sabka exam ek saath auto-submit hoga`;
+          `Scheduled Examination Window: ${formatTimeOnly(scheduledExam.s)} – ${formatTimeOnly(scheduledExam.e)} • Synchronized Auto-Submit`;
       }
 
       buildSchedExamUI();
@@ -2563,7 +2726,7 @@
         palFrag.appendChild(pBtn);
 
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card card-q" + (schedMarkedSet[lIdx] ? " q-marked" : (schedUserAnswers[lIdx] !== undefined ? " q-answered" : ""));
         card.id = "rqcard_" + lIdx;
 
         const chosen = schedUserAnswers[lIdx];
@@ -2594,7 +2757,7 @@
 
       pal.appendChild(palFrag);
       qBox.appendChild(qFrag);
-      document.getElementById("ansCount").textContent = Object.keys(schedUserAnswers).length;
+      updateSchedProgressBar();
     }
 
     function toggleSchedPalette() {
@@ -2603,12 +2766,27 @@
       if (!nav.classList.contains("hidden")) safeScroll(nav, "nearest");
     }
 
+    function updateSchedProgressBar() {
+      const cnt = Object.keys(schedUserAnswers).length;
+      const tot = Math.max(1, activeQIndices.length);
+      document.getElementById("ansCount").textContent = cnt;
+      const fill = document.getElementById("schedProgFill");
+      if (fill) fill.style.width = `${Math.round((cnt / tot) * 100)}%`;
+    }
+
     function updateSchedPalBtn(lIdx) {
       const btn = document.getElementById("rpal_" + lIdx);
-      if (!btn) return;
-      btn.classList.remove("answered", "marked");
-      if (schedMarkedSet[lIdx]) btn.classList.add("marked");
-      else if (schedUserAnswers[lIdx] !== undefined) btn.classList.add("answered");
+      if (btn) {
+        btn.classList.remove("answered", "marked");
+        if (schedMarkedSet[lIdx]) btn.classList.add("marked");
+        else if (schedUserAnswers[lIdx] !== undefined) btn.classList.add("answered");
+      }
+      const card = document.getElementById("rqcard_" + lIdx);
+      if (card) {
+        card.classList.remove("q-answered", "q-marked");
+        if (schedMarkedSet[lIdx]) card.classList.add("q-marked");
+        else if (schedUserAnswers[lIdx] !== undefined) card.classList.add("q-answered");
+      }
     }
 
     function selectSchedOption(lIdx, oIdx) {
@@ -2619,7 +2797,7 @@
         if (el) el.classList.toggle("selected", i === oIdx);
       }
       updateSchedPalBtn(lIdx);
-      document.getElementById("ansCount").textContent = Object.keys(schedUserAnswers).length;
+      updateSchedProgressBar();
       saveSchedSession();
     }
 
@@ -2632,7 +2810,7 @@
         if (el) el.classList.remove("selected");
       }
       updateSchedPalBtn(lIdx);
-      document.getElementById("ansCount").textContent = Object.keys(schedUserAnswers).length;
+      updateSchedProgressBar();
       saveSchedSession();
     }
 
@@ -2709,7 +2887,7 @@
       if (isAuto) {
         openModal(
           "Fixed Exam Time Over — Auto Submitted!",
-          `Exam end time (${formatTimeOnly(scheduledExam.e)}) reached. Sabhi trainees ke saved answers ek saath automatically submit ho gaye hain.`,
+          `The scheduled examination end time (${formatTimeOnly(scheduledExam.e)}) has been reached. All saved responses have been submitted automatically.`,
           "View Scorecard",
           "confirm-blue",
           null,
@@ -3187,7 +3365,7 @@
         `🚆 *${title}*\n` +
         `👥 Batch: *${batchName}* | 🔢 Test No.: *${testNo}*\n` +
         `📅 Date: ${formatDateOnly(sTs)} | ⏱ Time: ${formatWindowTimeStr(sTs, eTs, mins)}\n` +
-        `📝 Questions: *${qCount} MCQs* (Random • Early login allowed; sabka start & auto-submit ek saath fixed time par)\n\n` +
+        `📝 Questions: *${qCount} Randomized MCQs* (Synchronized Start & Auto-Submit)\n\n` +
         `👉 *Open Exam Link:*\n${fullLink}\n\n` +
         `_Keep your CMS ID, Division, Designation, Course & Email ready._`;
 
@@ -3268,7 +3446,7 @@
 
       if (!base) {
         banner.className = "admin-banner local";
-        banner.innerHTML = `<strong>🟡 Local Mode:</strong> Configure FIREBASE_DB_URL for multi-device sync.`;
+        banner.innerHTML = `<strong>Local Storage Mode:</strong> Configure FIREBASE_DB_URL to enable real-time multi-device cloud synchronization.`;
         try {
           const parsed = parseSubmissionsIntoTestMap(JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}"));
           adminByTest = parsed.byTest;
@@ -3280,7 +3458,7 @@
         if (tdMsg) tdMsg.textContent = msg;
       } else {
         banner.className = "admin-banner live";
-        banner.innerHTML = `<strong>🟢 Live Cloud Connected (Test-Wise Storage):</strong> Har test ka data alag folder mein (<code>/submissions/ExamID/CMS_ID</code>) store ho raha hai.`;
+        banner.innerHTML = `<strong>Live Cloud Connected (Test-Wise Storage):</strong> Candidate records are stored independently per examination under <code>/submissions/{ExamID}/{CMS_ID}</code>.`;
         if (statusMsg) statusMsg.textContent = "⏳ Syncing test-wise data from Firebase...";
         if (tdMsg) tdMsg.textContent = "⏳ Syncing...";
         try {
@@ -3569,7 +3747,7 @@
 
       const tb = document.getElementById("admTableBody");
       if (rows.length === 0) {
-        tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Is test mein abhi tak koi trainee submission nahi aaya hai.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">No trainee submissions have been recorded for this examination yet.</td></tr>`;
         return;
       }
 
@@ -3601,7 +3779,7 @@
         `🚆 *${ex.t}*\n` +
         `👥 Batch: *${bn}* | 🔢 Test No.: *${tn}*\n` +
         `📅 Date: ${formatDateOnly(ex.s)} | ⏱ Time: ${formatWindowTimeStr(ex.s, ex.e, ex.m)}\n` +
-        `📝 Questions: *${ex.n} MCQs* (Random • Early login allowed; sabka start & auto-submit ek saath fixed time par)\n\n` +
+        `📝 Questions: *${ex.n} Randomized MCQs* (Synchronized Start & Auto-Submit)\n\n` +
         `👉 *Exam Link:*\n${ex.link}`;
       lastGenLink = ex.link;
       lastGenWaInvite = waMsg;
@@ -3814,7 +3992,7 @@
     function exportTestCSVByFolder(folderKey) {
       const list = sortTraineeRecords(adminByTest[folderKey] || []);
       if (list.length === 0) {
-        openModal("No Trainee Data", "Is test mein abhi koi trainee submission nahi hai, isliye CSV empty hai.", "OK", "confirm-blue", null, false);
+        openModal("No Submissions Available", "No trainee submissions have been recorded for this examination yet. Export is unavailable.", "OK", "confirm-blue", null, false);
         return;
       }
       const hInfo = getResolvedHeadingForFolder(folderKey);
@@ -3829,7 +4007,7 @@
       saveCustomHeadingOverride();
       const rows = getFilteredTraineesForTest(selectedAdminTestId);
       if (rows.length === 0) {
-        openModal("No Trainee Data", "Current filter mein koi trainee record nahi mila.", "OK", "confirm-blue", null, false);
+        openModal("No Matching Records", "No trainee records match the active search or filter criteria.", "OK", "confirm-blue", null, false);
         return;
       }
       const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
@@ -3844,7 +4022,7 @@
       saveCustomHeadingOverride();
       const rows = getFilteredTraineesForTest(selectedAdminTestId);
       if (rows.length === 0) {
-        openModal("No Trainee Data", "Print karne ke liye is test mein koi trainee submission nahi mila.", "OK", "confirm-blue", null, false);
+        openModal("No Submissions Available", "There are no trainee records in the current view to generate a printable result sheet.", "OK", "confirm-blue", null, false);
         return;
       }
       const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
@@ -3890,6 +4068,10 @@
           <thead><tr><th>Rank</th><th>Full Name</th><th>CMS ID</th><th>Division</th><th>Designation</th><th>Course</th><th>E-mail ID</th><th>Score</th><th>%</th><th>Time Taken</th></tr></thead>
           <tbody>${trHtml}</tbody>
         </table>
+        <div style="margin-top:26px; display:flex; justify-content:space-between; font-size:12px; color:#334155;">
+          <div>Generated on: ${escapeHtml(formatDateTime(Date.now()))} • Total Candidates: ${rows.length}</div>
+          <div style="text-align:right;"><strong>Authorized Signatory / Instructor</strong></div>
+        </div>
       </body></html>`;
 
       const win = window.open("", "_blank");
@@ -3909,13 +4091,23 @@
         list.forEach(r => allSorted.push(r));
       });
       if (allSorted.length === 0) {
-        openModal("No Records", "Kisi bhi test mein abhi koi submission nahi hai.", "OK", "confirm-blue", null, false);
+        openModal("No Records Available", "No candidate submissions exist across any examination yet.", "OK", "confirm-blue", null, false);
         return;
       }
       const lines = buildCSVLinesForRecords(allSorted, false, null);
       lines.unshift(`"ALL TESTS COMBINED RESULT SHEET — Exported on ${formatDateTime(Date.now())}"`);
       triggerCSVDownload(lines, `ALL_TESTS_COMBINED_${new Date().toISOString().slice(0, 10)}.csv`);
     }
+
+    // Warn before accidentally closing/reloading an active unsubmitted exam
+    window.addEventListener("beforeunload", function (e) {
+      const inSchedLive = scheduledExam && !schedSubmitted && !document.getElementById("schedExamScreen").classList.contains("hidden");
+      const inSetLive = !scheduledExam && swExamStarted && !swFinalSubmitted && !document.getElementById("setExamScreen").classList.contains("hidden");
+      if (inSchedLive || inSetLive) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 
     // Boot portal
     initApp();
