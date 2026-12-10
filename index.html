@@ -540,6 +540,72 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    /* TEST-WISE FOLDER CARDS */
+    .test-folder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .test-folder-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 13px;
+      transition: border-color 0.15s;
+    }
+    .test-folder-card:hover { border-color: #3b82f6; }
+    .tf-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tf-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .tf-id {
+      display: inline-block;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+    .tf-meta { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
+    .tf-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 9px 0;
+    }
+    .tf-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 14px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .tf-pill.green { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .tf-pill.amber { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .tf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .tf-detail-hdr {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -862,15 +928,25 @@
 
           <div class="admin-tabs">
             <button type="button" id="tabCreateBtn" class="atab-btn active" onclick="switchAdminTab('create')">➕ Create Exam Link</button>
-            <button type="button" id="tabResultsBtn" class="atab-btn" onclick="switchAdminTab('results')">📊 Results &amp; Merit List</button>
+            <button type="button" id="tabResultsBtn" class="atab-btn" onclick="switchAdminTab('results')">📂 Test-Wise Data &amp; CSV</button>
           </div>
 
           <!-- ADMIN TAB 1: CREATE SCHEDULED EXAM LINK -->
           <div id="adminCreateTab">
             <div class="form-grid">
               <div class="field-group">
+                <label class="field-label" for="admBatchName">Batch Name *</label>
+                <input type="text" id="admBatchName" placeholder="e.g. ALP Initial Batch-01">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="admTestNo">Test No. *</label>
+                <input type="text" id="admTestNo" placeholder="e.g. Test-01">
+              </div>
+
+              <div class="field-group">
                 <label class="field-label" for="admExamTitle">Exam Title *</label>
-                <input type="text" id="admExamTitle" placeholder="e.g. DTTC Kazipet Pre-Final CBT - Batch 1">
+                <input type="text" id="admExamTitle" placeholder="e.g. DTTC Kazipet Pre-Final CBT">
               </div>
 
               <div class="field-group">
@@ -950,66 +1026,128 @@
             </div>
           </div>
 
-          <!-- ADMIN TAB 2: RESULTS & MERIT LIST -->
+          <!-- ADMIN TAB 2: TEST-WISE DATA & SEPARATE CSV -->
           <div id="adminResultsTab" class="hidden">
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-val" id="admTotalCand" style="color:#1d4ed8;">0</div>
-                <div class="stat-lbl">Total Submissions</div>
+            <!-- LEVEL 1: ALL TESTS FOLDER LIST -->
+            <div id="admTestListView">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-val" id="admTotalTests" style="color:#0f172a;">0</div>
+                  <div class="stat-lbl">Total Tests / Folders</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-val" id="admAllTrainees" style="color:#1d4ed8;">0</div>
+                  <div class="stat-lbl">Total Trainee Entries</div>
+                </div>
               </div>
-              <div class="stat-card">
-                <div class="stat-val" id="admTopScore" style="color:#15803d;">0</div>
-                <div class="stat-lbl">Highest Score</div>
+
+              <div class="admin-btn-bar">
+                <button type="button" class="abtn" onclick="refreshAdminAll()">🔄 Refresh Live Data</button>
+                <button type="button" class="abtn slate" onclick="exportAllTestsCombinedCSV()">📦 All Tests Combined CSV</button>
               </div>
-              <div class="stat-card">
-                <div class="stat-val" id="admAvgPct" style="color:#d97706;">0%</div>
-                <div class="stat-lbl">Average Accuracy</div>
+
+              <div style="margin-bottom:8px;">
+                <input type="text" id="admTestSearch" placeholder="Search Test Name or Exam ID..." oninput="renderTestFoldersList()">
               </div>
-              <div class="stat-card">
-                <div class="stat-val" id="admUniqueExams" style="color:#0f172a;">0</div>
-                <div class="stat-lbl">Exams Tracked</div>
+
+              <div id="admStatusMsg" class="toast-ok" style="text-align:left; margin:4px 0 8px;"></div>
+
+              <div id="testFoldersContainer" class="test-folder-list">
+                <div style="text-align:center;color:#64748b;padding:18px;">No test data yet.</div>
               </div>
             </div>
 
-            <div class="admin-btn-bar">
-              <button type="button" class="abtn" onclick="refreshAdminAll()">🔄 Refresh Live Data</button>
-              <button type="button" class="abtn green" onclick="exportAdminCSV()">📥 Export Excel (CSV)</button>
-              <button type="button" class="abtn red" onclick="confirmClearAllSubmissions()">🗑 Clear Submissions</button>
-            </div>
+            <!-- LEVEL 2: INSIDE SELECTED TEST — TRAINEE DETAILS & SEPARATE CSV -->
+            <div id="admTestDetailView" class="hidden">
+              <div class="tf-detail-hdr">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <button type="button" class="abtn slate" style="padding:7px 12px; font-size:12.5px;" onclick="closeTestFolder()">← Back to All Tests</button>
+                  <span id="tdStatusBadge"></span>
+                </div>
+                <div id="tdTitle" style="font-size:16.5px; font-weight:800; color:#0f172a; margin-top:8px;">Test Name</div>
+                <div id="tdMeta" style="font-size:12px; color:#334155; margin-top:3px;"></div>
+              </div>
 
-            <div class="form-grid" style="margin-bottom:10px;">
-              <input type="text" id="admSearch" placeholder="Search Name, CMS ID, Division, Email..." oninput="renderAdminResultsTable()">
-              <select id="admExamFilter" onchange="renderAdminResultsTable()">
-                <option value="ALL">Exam: All Exams &amp; 17-Set Master</option>
-              </select>
-              <select id="admDesigFilter" onchange="renderAdminResultsTable()">
-                <option value="ALL">Designation: All</option>
-                <option value="ALP">ALP</option>
-                <option value="Sr.ALP">Sr.ALP</option>
-                <option value="LPG">LPG</option>
-                <option value="LPP">LPP</option>
-                <option value="LP (Shunter)">LP (Shunter)</option>
-                <option value="LPM/E">LPM/E</option>
-                <option value="PRO ALP">PRO ALP</option>
-              </select>
-              <select id="admCourseFilter" onchange="renderAdminResultsTable()">
-                <option value="ALL">Course: All (Initial &amp; Refresher)</option>
-                <option value="Initial">Initial</option>
-                <option value="Refresher">Refresher</option>
-              </select>
-            </div>
+              <!-- RESULT SHEET HEADING (Batch Name, Test No, Date, Time) -->
+              <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:11px 12px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">📋 Result Sheet Heading (Included on Top of CSV &amp; Print Sheet)</div>
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="rsBatchName" style="font-size:12px; margin:2px 0 3px;">Batch Name</label>
+                    <input type="text" id="rsBatchName" placeholder="e.g. ALP Batch-01" style="padding:7px 10px; font-size:13.5px;" oninput="saveCustomHeadingOverride()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="rsTestNo" style="font-size:12px; margin:2px 0 3px;">Test No.</label>
+                    <input type="text" id="rsTestNo" placeholder="e.g. Test-01" style="padding:7px 10px; font-size:13.5px;" oninput="saveCustomHeadingOverride()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="rsDate" style="font-size:12px; margin:2px 0 3px;">Date</label>
+                    <input type="text" id="rsDate" placeholder="e.g. 10 Dec 2026" style="padding:7px 10px; font-size:13.5px;" oninput="saveCustomHeadingOverride()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="rsTime" style="font-size:12px; margin:2px 0 3px;">Time</label>
+                    <input type="text" id="rsTime" placeholder="e.g. 01:00 PM - 01:20 PM (20 Mins)" style="padding:7px 10px; font-size:13.5px;" oninput="saveCustomHeadingOverride()">
+                  </div>
+                </div>
+              </div>
 
-            <div id="admStatusMsg" class="toast-ok" style="text-align:left; margin:4px 0 8px;"></div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-val" id="tdTotalCand" style="color:#1d4ed8;">0</div>
+                  <div class="stat-lbl">Trainees in This Test</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-val" id="tdTopScore" style="color:#15803d;">0</div>
+                  <div class="stat-lbl">Highest Score</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-val" id="tdAvgPct" style="color:#d97706;">0%</div>
+                  <div class="stat-lbl">Average Accuracy</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-val" id="tdAutoCount" style="color:#0f172a;">0</div>
+                  <div class="stat-lbl">Auto / Manual Submits</div>
+                </div>
+              </div>
 
-            <div style="overflow-x:auto;">
-              <table class="sec-tbl">
-                <thead>
-                  <tr><th>Rank</th><th>Candidate &amp; CMS ID</th><th>Div / Desig / Course</th><th>Score</th><th>Time</th><th>Action</th></tr>
-                </thead>
-                <tbody id="admTableBody">
-                  <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">No submissions found.</td></tr>
-                </tbody>
-              </table>
+              <div class="admin-btn-bar">
+                <button type="button" class="abtn" onclick="refreshAdminAll()">🔄 Refresh</button>
+                <button type="button" class="abtn green" onclick="exportSelectedTestCSV()">📥 Download Result Sheet (CSV)</button>
+                <button type="button" class="abtn slate" onclick="printSelectedTestResultSheet()">🖨 Print / PDF Sheet</button>
+                <button type="button" class="abtn red" onclick="confirmClearSingleTest()">🗑 Clear This Test Data</button>
+              </div>
+
+              <div class="form-grid" style="margin-bottom:10px;">
+                <input type="text" id="admSearch" placeholder="Search Trainee Name, CMS ID, Div, Email..." oninput="renderSelectedTestTrainees()">
+                <select id="admDesigFilter" onchange="renderSelectedTestTrainees()">
+                  <option value="ALL">Designation: All</option>
+                  <option value="ALP">ALP</option>
+                  <option value="Sr.ALP">Sr.ALP</option>
+                  <option value="LPG">LPG</option>
+                  <option value="LPP">LPP</option>
+                  <option value="LP (Shunter)">LP (Shunter)</option>
+                  <option value="LPM/E">LPM/E</option>
+                  <option value="PRO ALP">PRO ALP</option>
+                </select>
+                <select id="admCourseFilter" onchange="renderSelectedTestTrainees()">
+                  <option value="ALL">Course: All (Initial &amp; Refresher)</option>
+                  <option value="Initial">Initial</option>
+                  <option value="Refresher">Refresher</option>
+                </select>
+              </div>
+
+              <div id="tdStatusMsg" class="toast-ok" style="text-align:left; margin:4px 0 8px;"></div>
+
+              <div style="overflow-x:auto;">
+                <table class="sec-tbl">
+                  <thead>
+                    <tr><th>Rank</th><th>Trainee &amp; CMS ID</th><th>Div / Desig / Course</th><th>Score</th><th>Time</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="admTableBody">
+                    <tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">No trainees found in this test.</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -1119,6 +1257,8 @@
     // ==================== ADMIN STATE ====================
     let adminPrevView = "start";
     let adminSubmissions = [];
+    let adminByTest = {};          // examFolderKey -> Array of trainee records
+    let selectedAdminTestId = null; // null => Test List View, string => Inside Test Detail View
     let adminCreatedExams = [];
     let lastGenLink = "";
     let lastGenWaInvite = "";
@@ -1164,6 +1304,30 @@
       const ampm = hr >= 12 ? "PM" : "AM";
       hr = hr % 12 || 12;
       return `${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()}, ${pad(hr)}:${pad(d.getMinutes())} ${ampm}`;
+    }
+
+    function formatDateOnly(ts) {
+      const d = new Date(ts);
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function formatTimeOnly(ts) {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, "0");
+      let hr = d.getHours();
+      const ampm = hr >= 12 ? "PM" : "AM";
+      hr = hr % 12 || 12;
+      return `${pad(hr)}:${pad(d.getMinutes())} ${ampm}`;
+    }
+
+    function formatWindowTimeStr(sTs, eTs, mins) {
+      if (sTs && eTs) {
+        const dur = mins ? ` (${mins} Mins)` : "";
+        return `${formatTimeOnly(sTs)} - ${formatTimeOnly(eTs)}${dur}`;
+      }
+      return mins ? `${mins} Mins` : formatTimeOnly(Date.now());
     }
 
     function toDatetimeLocalValue(dateObj) {
@@ -1360,8 +1524,11 @@
       const sTs = scheduledExam.s;
       const eTs = scheduledExam.e;
 
+      const bnHtml = scheduledExam.bn ? `<div>👥 <b>Batch:</b> ${escapeHtml(scheduledExam.bn)}</div>` : "";
+      const tnHtml = scheduledExam.tn ? `<div>🔢 <b>Test No.:</b> ${escapeHtml(scheduledExam.tn)}</div>` : "";
       const metaHtml = `
         <div class="sched-grid">
+          ${bnHtml}${tnHtml}
           <div>📝 <b>Questions:</b> ${scheduledExam.n} (Random)</div>
           <div>⏱ <b>Your Exam Time:</b> ${scheduledExam.m} Mins (Starts AFTER Login)</div>
           <div>🟢 <b>Login Opens:</b> ${formatDateTime(sTs)}</div>
@@ -2481,6 +2648,10 @@
         recKey,
         examId: activeExamId,
         examTitle: activeExamTitle,
+        batchName: (scheduledExam && scheduledExam.bn) || "",
+        testNo: (scheduledExam && scheduledExam.tn) || "",
+        examDate: (scheduledExam && scheduledExam.s) ? formatDateOnly(scheduledExam.s) : formatDateOnly(Date.now()),
+        examTime: (scheduledExam && scheduledExam.s && scheduledExam.e) ? formatWindowTimeStr(scheduledExam.s, scheduledExam.e, scheduledExam.m) : "",
         name: candidate.name,
         cmsId: candidate.cmsId,
         division: candidate.division,
@@ -2527,10 +2698,19 @@
 
     async function pushSubmissionRecord(rec) {
       lastPushedRec = rec;
+      const examFolder = sanitizeKey(rec.examId || "GENERAL");
+      const cmsKey = sanitizeKey(rec.cmsId || rec.recKey || ("T_" + Date.now()));
+      rec.examFolder = examFolder;
+      rec.cmsKey = cmsKey;
+
+      // Save test-wise in localStorage: map[examFolder][cmsKey] = rec
       try {
-        const map = JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}");
-        map[rec.recKey] = rec;
-        localStorage.setItem(LOCAL_SUBS_KEY, JSON.stringify(map));
+        const raw = JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}");
+        if (!raw[examFolder] || raw[examFolder].cmsId) {
+          raw[examFolder] = {};
+        }
+        raw[examFolder][cmsKey] = rec;
+        localStorage.setItem(LOCAL_SUBS_KEY, JSON.stringify(raw));
       } catch (e) {}
 
       const base = getCleanDbUrl();
@@ -2542,8 +2722,10 @@
       lastSyncState = "syncing";
       updateSyncBadgeUI();
 
+      // Save TEST-WISE in Firebase under /submissions/{examFolder}/{cmsKey}.json
+      // (Uses existing 'submissions' rule — zero Firebase rule change required!)
       try {
-        const resp = await fetch(`${base}/submissions/${encodeURIComponent(rec.recKey)}.json`, {
+        const resp = await fetch(`${base}/submissions/${encodeURIComponent(examFolder)}/${encodeURIComponent(cmsKey)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(rec)
@@ -2554,6 +2736,67 @@
         lastSyncState = "error";
       }
       updateSyncBadgeUI();
+    }
+
+    // Parse BOTH new test-wise nested structure (/submissions/{examId}/{cmsId})
+    // AND any older flat submissions (/submissions/{recKey}) seamlessly!
+    function parseSubmissionsIntoTestMap(rawData) {
+      const byTest = {};
+      const flatList = [];
+      if (!rawData || typeof rawData !== "object") return { byTest, flatList };
+
+      Object.entries(rawData).forEach(([topKey, topVal]) => {
+        if (!topVal || typeof topVal !== "object") return;
+        if (topVal.cmsId || topVal.name) {
+          // Legacy flat record — group cleanly into its examId folder
+          const folderKey = sanitizeKey(topVal.examId || "GENERAL");
+          const item = {
+            ...topVal,
+            examId: topVal.examId || folderKey,
+            examFolder: folderKey,
+            cmsKey: sanitizeKey(topVal.cmsId || topKey),
+            _storageType: "flat",
+            _flatKey: topKey
+          };
+          if (!byTest[folderKey]) byTest[folderKey] = [];
+          byTest[folderKey].push(item);
+          flatList.push(item);
+        } else {
+          // New test-wise folder: topKey = examFolder, values = trainee records
+          Object.entries(topVal).forEach(([childKey, rec]) => {
+            if (!rec || typeof rec !== "object") return;
+            if (!rec.cmsId && !rec.name) return;
+            const folderKey = sanitizeKey(rec.examId || topKey);
+            const item = {
+              ...rec,
+              examId: rec.examId || topKey,
+              examFolder: topKey,
+              cmsKey: childKey,
+              _storageType: "nested",
+              _folderKey: topKey,
+              _childKey: childKey
+            };
+            if (!byTest[folderKey]) byTest[folderKey] = [];
+            byTest[folderKey].push(item);
+            flatList.push(item);
+          });
+        }
+      });
+
+      // Deduplicate same cmsId inside same test (keep latest submittedTs)
+      Object.keys(byTest).forEach(fk => {
+        const dedup = new Map();
+        byTest[fk].forEach(item => {
+          const ck = sanitizeKey(item.cmsId || item.cmsKey);
+          const prev = dedup.get(ck);
+          if (!prev || (item.submittedTs || 0) >= (prev.submittedTs || 0)) {
+            dedup.set(ck, item);
+          }
+        });
+        byTest[fk] = Array.from(dedup.values());
+      });
+
+      return { byTest, flatList };
     }
 
     // =========================================================================
@@ -2649,6 +2892,10 @@
       document.getElementById("tabResultsBtn").classList.toggle("active", !isCreate);
       document.getElementById("adminCreateTab").classList.toggle("hidden", !isCreate);
       document.getElementById("adminResultsTab").classList.toggle("hidden", isCreate);
+      if (!isCreate) {
+        if (selectedAdminTestId) renderSelectedTestTrainees();
+        else renderTestFoldersList();
+      }
     }
 
     function setAdmVal(id, val) {
@@ -2679,6 +2926,8 @@
     }
 
     async function generateScheduledExamLink() {
+      const batchName = (document.getElementById("admBatchName")?.value || "").trim();
+      const testNo = (document.getElementById("admTestNo")?.value || "").trim();
       const title = document.getElementById("admExamTitle").value.trim() || "RRB ALP CBT Online Exam";
       const pool = document.getElementById("admPool").value || "ALL";
       const maxQ = getPoolIndices(pool).length;
@@ -2688,6 +2937,14 @@
       const baseUrl = (document.getElementById("admBaseUrl").value.trim() || DEFAULT_HOSTED_URL).split("?")[0];
       const errEl = document.getElementById("admCreateErr");
 
+      if (!batchName) {
+        errEl.textContent = "Please enter Batch Name (e.g. ALP Batch-01).";
+        return;
+      }
+      if (!testNo) {
+        errEl.textContent = "Please enter Test No. (e.g. Test-01).";
+        return;
+      }
       if (isNaN(qCount) || qCount < 1 || qCount > maxQ) {
         errEl.textContent = `Please enter No. of Questions between 1 and ${maxQ}.`;
         return;
@@ -2711,10 +2968,19 @@
 
       const randHex = Math.floor(1000 + Math.random() * 9000);
       const examId = `EX${new Date().toISOString().slice(2,10).replace(/-/g,"")}_${randHex}`;
-      const payload = { id: examId, t: title, n: qCount, m: mins, s: sTs, e: eTs, p: pool };
+      const payload = { id: examId, t: title, bn: batchName, tn: testNo, n: qCount, m: mins, s: sTs, e: eTs, p: pool };
       const enc = encodeExamPayload(payload);
       const fullLink = `${baseUrl}?e=${enc}`;
-      const examRecord = { ...payload, link: fullLink, createdAt: formatDateTime(Date.now()), createdTs: Date.now() };
+      const examRecord = {
+        ...payload,
+        batchName: batchName,
+        testNo: testNo,
+        examDate: formatDateOnly(sTs),
+        examTime: formatWindowTimeStr(sTs, eTs, mins),
+        link: fullLink,
+        createdAt: formatDateTime(Date.now()),
+        createdTs: Date.now()
+      };
 
       try {
         const map = JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}");
@@ -2736,10 +3002,9 @@
       lastGenLink = fullLink;
       lastGenWaInvite =
         `🚆 *${title}*\n` +
-        `📝 Questions: *${qCount} MCQs* (Random for every candidate)\n` +
-        `⏱ Duration: *${mins} Minutes* (Full timer starts AFTER login)\n` +
-        `🟢 Login Opens: ${formatDateTime(sTs)}\n` +
-        `🔴 Login Closes: ${formatDateTime(eTs)}\n\n` +
+        `👥 Batch: *${batchName}* | 🔢 Test No.: *${testNo}*\n` +
+        `📅 Date: ${formatDateOnly(sTs)} | ⏱ Time: ${formatWindowTimeStr(sTs, eTs, mins)}\n` +
+        `📝 Questions: *${qCount} MCQs* (Random • Full timer starts AFTER login)\n\n` +
         `👉 *Open Exam Link:*\n${fullLink}\n\n` +
         `_Keep your CMS ID, Division, Designation, Course & Email ready._`;
 
@@ -2753,21 +3018,88 @@
     function copyGenLink() { copyTextHelper(lastGenLink, "genCopyToast"); }
     function copyGenWhatsApp() { copyTextHelper(lastGenWaInvite, "genCopyToast"); }
 
+    const HEADING_OVERRIDES_KEY = "rrb_alp_2026_rs_heading_overrides_v1";
+
+    function loadHeadingOverridesMap() {
+      try { return JSON.parse(localStorage.getItem(HEADING_OVERRIDES_KEY) || "{}"); }
+      catch (e) { return {}; }
+    }
+
+    function saveCustomHeadingOverride() {
+      if (!selectedAdminTestId) return;
+      try {
+        const map = loadHeadingOverridesMap();
+        map[selectedAdminTestId] = {
+          batchName: (document.getElementById("rsBatchName")?.value || "").trim(),
+          testNo: (document.getElementById("rsTestNo")?.value || "").trim(),
+          examDate: (document.getElementById("rsDate")?.value || "").trim(),
+          examTime: (document.getElementById("rsTime")?.value || "").trim()
+        };
+        localStorage.setItem(HEADING_OVERRIDES_KEY, JSON.stringify(map));
+        const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
+        const meta = buildAllTestFoldersMeta().find(m => m.folderKey === selectedAdminTestId);
+        document.getElementById("tdMeta").textContent =
+          `Batch: ${hInfo.batchName} | Test No.: ${hInfo.testNo} | Date: ${hInfo.examDate} | Time: ${hInfo.examTime} | Exam ID: ${meta ? meta.examId : selectedAdminTestId}`;
+      } catch (e) {}
+    }
+
+    function getResolvedHeadingForFolder(folderKey) {
+      const meta = buildAllTestFoldersMeta().find(m => m.folderKey === folderKey) || {
+        folderKey: folderKey,
+        examId: folderKey,
+        title: folderKey,
+        batchName: "",
+        testNo: "",
+        examDate: "",
+        examTime: ""
+      };
+      const overrides = loadHeadingOverridesMap()[folderKey] || {};
+      const list = adminByTest[folderKey] || [];
+      const sample = list[0] || {};
+
+      const liveMode = (selectedAdminTestId === folderKey);
+      const liveBatch = liveMode ? (document.getElementById("rsBatchName")?.value || "").trim() : "";
+      const liveTestNo = liveMode ? (document.getElementById("rsTestNo")?.value || "").trim() : "";
+      const liveDate = liveMode ? (document.getElementById("rsDate")?.value || "").trim() : "";
+      const liveTime = liveMode ? (document.getElementById("rsTime")?.value || "").trim() : "";
+
+      const defDate = meta.examDate || (meta.startTs ? formatDateOnly(meta.startTs) : (sample.examDate || (sample.submittedTs ? formatDateOnly(sample.submittedTs) : formatDateOnly(Date.now()))));
+      const defTime = meta.examTime || (meta.startTs && meta.endTs ? formatWindowTimeStr(meta.startTs, meta.endTs, meta.mins) : (sample.examTime || (meta.isMaster ? "20 Mins/Set (1-6 Hrs)" : "—")));
+
+      return {
+        title: meta.title || folderKey,
+        examId: meta.examId || folderKey,
+        qCount: meta.qCount || sample.totalQ || (meta.isMaster ? 649 : 0),
+        batchName: liveBatch || overrides.batchName || meta.batchName || sample.batchName || (meta.isMaster ? "Master 17-Set Batch" : "—"),
+        testNo: liveTestNo || overrides.testNo || meta.testNo || sample.testNo || (meta.isMaster ? "Set 1 to 17" : meta.examId),
+        examDate: liveDate || overrides.examDate || defDate,
+        examTime: liveTime || overrides.examTime || defTime
+      };
+    }
+
     async function refreshAdminAll() {
       const banner = document.getElementById("adminCloudBanner");
       const statusMsg = document.getElementById("admStatusMsg");
+      const tdMsg = document.getElementById("tdStatusMsg");
       const base = getCleanDbUrl();
 
       if (!base) {
         banner.className = "admin-banner local";
         banner.innerHTML = `<strong>🟡 Local Mode:</strong> Configure FIREBASE_DB_URL for multi-device sync.`;
-        try { adminSubmissions = Object.values(JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}")); } catch (e) { adminSubmissions = []; }
+        try {
+          const parsed = parseSubmissionsIntoTestMap(JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}"));
+          adminByTest = parsed.byTest;
+          adminSubmissions = parsed.flatList;
+        } catch (e) { adminByTest = {}; adminSubmissions = []; }
         try { adminCreatedExams = Object.values(JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}")); } catch (e) { adminCreatedExams = []; }
-        statusMsg.textContent = `Loaded ${adminSubmissions.length} local submission(s).`;
+        const msg = `Loaded ${adminSubmissions.length} local trainee record(s) across ${Object.keys(adminByTest).length} test(s).`;
+        if (statusMsg) statusMsg.textContent = msg;
+        if (tdMsg) tdMsg.textContent = msg;
       } else {
         banner.className = "admin-banner live";
-        banner.innerHTML = `<strong>🟢 Live Cloud Connected:</strong> Sabhi candidates (17-Set Master + Scheduled Exams) ka data real-time Firebase se sync ho raha hai.`;
-        statusMsg.textContent = "⏳ Syncing live data from Firebase...";
+        banner.innerHTML = `<strong>🟢 Live Cloud Connected (Test-Wise Storage):</strong> Har test ka data alag folder mein (<code>/submissions/ExamID/CMS_ID</code>) store ho raha hai.`;
+        if (statusMsg) statusMsg.textContent = "⏳ Syncing test-wise data from Firebase...";
+        if (tdMsg) tdMsg.textContent = "⏳ Syncing...";
         try {
           const [subResp, exResp] = await Promise.all([
             fetch(`${base}/submissions.json`),
@@ -2775,17 +3107,107 @@
           ]);
           const subData = subResp.ok ? await subResp.json() : null;
           const exData = exResp.ok ? await exResp.json() : null;
-          adminSubmissions = subData ? Object.values(subData).filter(Boolean) : [];
+          const parsed = parseSubmissionsIntoTestMap(subData);
+          adminByTest = parsed.byTest;
+          adminSubmissions = parsed.flatList;
           adminCreatedExams = exData ? Object.values(exData).filter(Boolean) : [];
-          statusMsg.textContent = `✅ Live synced: ${adminSubmissions.length} submission(s) (${formatDateTime(Date.now())}).`;
+          const okMsg = `✅ Live synced: ${adminSubmissions.length} trainee record(s) (${formatDateTime(Date.now())}).`;
+          if (statusMsg) statusMsg.textContent = okMsg;
+          if (tdMsg) tdMsg.textContent = okMsg;
         } catch (e) {
-          statusMsg.textContent = "⚠️ Could not reach Firebase. Verify DB URL & Rules (read/write: true).";
+          const errMsg = "⚠️ Could not reach Firebase. Verify DB URL & Rules (read/write: true).";
+          if (statusMsg) statusMsg.textContent = errMsg;
+          if (tdMsg) tdMsg.textContent = errMsg;
         }
       }
 
       renderCreatedExamsTable();
-      populateAdminExamFilter();
-      renderAdminResultsTable();
+      renderTestFoldersList();
+      if (selectedAdminTestId) {
+        renderSelectedTestTrainees();
+      }
+    }
+
+    function buildAllTestFoldersMeta() {
+      const map = new Map();
+
+      adminCreatedExams.forEach(ex => {
+        const fk = sanitizeKey(ex.id);
+        map.set(fk, {
+          folderKey: fk,
+          examId: ex.id,
+          title: ex.t || ex.id,
+          batchName: ex.batchName || ex.bn || "",
+          testNo: ex.testNo || ex.tn || "",
+          examDate: ex.examDate || (ex.s ? formatDateOnly(ex.s) : ""),
+          examTime: ex.examTime || (ex.s && ex.e ? formatWindowTimeStr(ex.s, ex.e, ex.m) : ""),
+          isScheduled: true,
+          qCount: ex.n,
+          mins: ex.m,
+          startTs: ex.s,
+          endTs: ex.e,
+          pool: ex.p,
+          link: ex.link || "",
+          sortTs: ex.createdTs || ex.s || 0
+        });
+      });
+
+      Object.entries(adminByTest).forEach(([fk, list]) => {
+        if (!map.has(fk)) {
+          const latest = list.reduce((a, b) => ((b.submittedTs || 0) > (a.submittedTs || 0) ? b : a), list[0] || {});
+          const isMaster = (fk === "SETWISE_MASTER");
+          map.set(fk, {
+            folderKey: fk,
+            examId: isMaster ? "SETWISE_MASTER" : (latest.examId || fk),
+            title: isMaster ? "17-Set Master CBT (649Q)" : (latest.examTitle || fk),
+            batchName: latest.batchName || "",
+            testNo: latest.testNo || "",
+            examDate: latest.examDate || (latest.submittedTs ? formatDateOnly(latest.submittedTs) : ""),
+            examTime: latest.examTime || "",
+            isScheduled: false,
+            isMaster: isMaster,
+            qCount: latest.totalQ || (isMaster ? 649 : 0),
+            mins: null,
+            startTs: null,
+            endTs: null,
+            pool: "ALL",
+            link: "",
+            sortTs: isMaster ? 1 : (latest.submittedTs || 0)
+          });
+        }
+      });
+
+      if (!map.has("SETWISE_MASTER")) {
+        map.set("SETWISE_MASTER", {
+          folderKey: "SETWISE_MASTER",
+          examId: "SETWISE_MASTER",
+          title: "17-Set Master CBT (649Q)",
+          batchName: "",
+          testNo: "Set 1 to 17",
+          examDate: "",
+          examTime: "20 Mins/Set (1-6 Hrs)",
+          isScheduled: false,
+          isMaster: true,
+          qCount: 649,
+          mins: null,
+          startTs: null,
+          endTs: null,
+          pool: "ALL",
+          link: "",
+          sortTs: 0
+        });
+      }
+
+      return Array.from(map.values()).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
+    }
+
+    function getTestStatusBadge(meta) {
+      if (meta.isMaster) return `<span class="badge badge-ok" style="background:#dbeafe;color:#1e40af;">17-Set Mode</span>`;
+      if (!meta.isScheduled || !meta.startTs || !meta.endTs) return `<span class="badge badge-skip">Archive</span>`;
+      const now = Date.now();
+      if (now < meta.startTs) return `<span class="badge badge-warn">Upcoming</span>`;
+      if (now >= meta.endTs) return `<span class="badge badge-skip">Ended</span>`;
+      return `<span class="badge badge-ok">LIVE</span>`;
     }
 
     function renderCreatedExamsTable() {
@@ -2797,18 +3219,191 @@
       }
       const now = Date.now();
       tb.innerHTML = sorted.map(ex => {
+        const fk = sanitizeKey(ex.id);
+        const cnt = (adminByTest[fk] || []).length;
+        const bn = ex.batchName || ex.bn || "";
+        const tn = ex.testNo || ex.tn || "";
+        const subTags = [bn ? `Batch: ${escapeHtml(bn)}` : "", tn ? `Test: ${escapeHtml(tn)}` : ""].filter(Boolean).join(" • ");
         let badge = `<span class="badge badge-ok">LIVE</span>`;
         if (now < ex.s) badge = `<span class="badge badge-warn">Upcoming</span>`;
         else if (now >= ex.e) badge = `<span class="badge badge-skip">Ended</span>`;
         const safeId = escapeHtml(ex.id).replace(/'/g, "");
+        const safeFk = escapeHtml(fk).replace(/'/g, "");
         return `<tr>
-          <td><b>${escapeHtml(ex.t)}</b><br><span style="font-size:11px;color:#64748b;">${formatDateTime(ex.s)} → ${formatDateTime(ex.e)}</span></td>
+          <td><b>${escapeHtml(ex.t)}</b>${subTags ? `<br><span style="font-size:11px;color:#0f172a;font-weight:600;">${subTags}</span>` : ""}<br><span style="font-size:11px;color:#64748b;">${formatDateOnly(ex.s)} • ${formatWindowTimeStr(ex.s, ex.e, ex.m)}</span><br><span style="font-size:11px;color:#1d4ed8;font-weight:700;">👥 ${cnt} Trainee(s)</span></td>
           <td><b>${ex.n}Q</b> • ${ex.m}m<br><span style="font-size:11px;color:#64748b;">${escapeHtml(getPoolLabel(ex.p))}</span></td>
           <td>${badge}</td>
           <td style="white-space:nowrap;">
-            <button type="button" class="tbl-btn" onclick="copySavedExamLink('${safeId}')">Copy Link</button><br>
-            <button type="button" class="tbl-btn" onclick="jumpToExamResults('${safeId}')">Results</button>
-            <button type="button" class="tbl-btn del" onclick="confirmDeleteExam('${safeId}')">Del</button>
+            <button type="button" class="tbl-btn" onclick="copySavedExamLink('${safeId}')">Copy Link</button>
+            <button type="button" class="tbl-btn" onclick="openTestFolder('${safeFk}', true)">📂 Open (${cnt})</button><br>
+            <button type="button" class="tbl-btn" style="border-color:#15803d;background:#dcfce7;color:#166534;" onclick="exportTestCSVByFolder('${safeFk}')">📥 CSV</button>
+            <button type="button" class="tbl-btn del" onclick="confirmDeleteExam('${safeId}')">Del Link</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderTestFoldersList() {
+      const q = (document.getElementById("admTestSearch")?.value || "").trim().toLowerCase();
+      const folders = buildAllTestFoldersMeta();
+      const totalTraineesAll = Object.values(adminByTest).reduce((s, arr) => s + arr.length, 0);
+
+      document.getElementById("admTotalTests").textContent = folders.length;
+      document.getElementById("admAllTrainees").textContent = totalTraineesAll;
+
+      const filtered = folders.filter(m => {
+        if (!q) return true;
+        return `${m.title} ${m.examId} ${m.folderKey} ${m.batchName} ${m.testNo}`.toLowerCase().includes(q);
+      });
+
+      const container = document.getElementById("testFoldersContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center;color:#64748b;padding:18px;">No matching tests found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(meta => {
+        const list = adminByTest[meta.folderKey] || [];
+        const cnt = list.length;
+        const sortedList = sortTraineeRecords(list);
+        const topStr = cnt > 0 ? `${sortedList[0].correct}/${sortedList[0].totalQ} (${Number(sortedList[0].pct).toFixed(1)}%)` : "—";
+        const avgStr = cnt > 0 ? `${(list.reduce((s, r) => s + Number(r.pct || 0), 0) / cnt).toFixed(1)}%` : "—";
+        const safeFk = escapeHtml(meta.folderKey).replace(/'/g, "");
+        const hInfo = getResolvedHeadingForFolder(meta.folderKey);
+
+        const headingSummary = `<b>Batch:</b> ${escapeHtml(hInfo.batchName)} &nbsp;|&nbsp; <b>Test No.:</b> ${escapeHtml(hInfo.testNo)} &nbsp;|&nbsp; <b>Date:</b> ${escapeHtml(hInfo.examDate)} &nbsp;|&nbsp; <b>Time:</b> ${escapeHtml(hInfo.examTime)}`;
+
+        return `
+          <div class="test-folder-card">
+            <div class="tf-top">
+              <div>
+                <span class="tf-title">📁 ${escapeHtml(meta.title)}</span>
+                <span class="tf-id">${escapeHtml(meta.examId)}</span>
+              </div>
+              <div>${getTestStatusBadge(meta)}</div>
+            </div>
+            <div class="tf-meta">${headingSummary}</div>
+            <div class="tf-pills">
+              <span class="tf-pill">👥 Trainees: ${cnt}</span>
+              <span class="tf-pill green">🏆 Top: ${topStr}</span>
+              <span class="tf-pill amber">📊 Avg: ${avgStr}</span>
+            </div>
+            <div class="tf-actions">
+              <button type="button" class="abtn" style="padding:8px 12px; font-size:12.5px;" onclick="openTestFolder('${safeFk}', false)">📂 Open Trainees (${cnt})</button>
+              <button type="button" class="abtn green" style="padding:8px 12px; font-size:12.5px;" onclick="exportTestCSVByFolder('${safeFk}')">📥 Download CSV</button>
+              ${cnt > 0 ? `<button type="button" class="abtn red" style="padding:8px 12px; font-size:12.5px;" onclick="confirmClearTestByFolder('${safeFk}')">🗑 Delete Data</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTestFolder(folderKey, switchTabNow) {
+      selectedAdminTestId = folderKey;
+      if (switchTabNow) switchAdminTab("results");
+      document.getElementById("admTestListView").classList.add("hidden");
+      document.getElementById("admTestDetailView").classList.remove("hidden");
+      document.getElementById("admSearch").value = "";
+      document.getElementById("admDesigFilter").value = "ALL";
+      document.getElementById("admCourseFilter").value = "ALL";
+
+      const hInfo = getResolvedHeadingForFolder(folderKey);
+      document.getElementById("rsBatchName").value = (hInfo.batchName === "—") ? "" : hInfo.batchName;
+      document.getElementById("rsTestNo").value = (hInfo.testNo === "—") ? "" : hInfo.testNo;
+      document.getElementById("rsDate").value = (hInfo.examDate === "—") ? "" : hInfo.examDate;
+      document.getElementById("rsTime").value = (hInfo.examTime === "—") ? "" : hInfo.examTime;
+
+      renderSelectedTestTrainees();
+      window.scrollTo(0, 0);
+    }
+
+    function closeTestFolder() {
+      selectedAdminTestId = null;
+      document.getElementById("admTestDetailView").classList.add("hidden");
+      document.getElementById("admTestListView").classList.remove("hidden");
+      renderTestFoldersList();
+      window.scrollTo(0, 0);
+    }
+
+    function sortTraineeRecords(list) {
+      return [...list].sort((a, b) => {
+        const pa = Number(a.pct || 0), pb = Number(b.pct || 0);
+        if (pb !== pa) return pb - pa;
+        if ((b.correct || 0) !== (a.correct || 0)) return (b.correct || 0) - (a.correct || 0);
+        return (a.timeUsedSec || 0) - (b.timeUsedSec || 0);
+      });
+    }
+
+    function getFilteredTraineesForTest(folderKey) {
+      const baseList = adminByTest[folderKey] || [];
+      const q = (document.getElementById("admSearch")?.value || "").trim().toLowerCase();
+      const dFlt = document.getElementById("admDesigFilter")?.value || "ALL";
+      const cFlt = document.getElementById("admCourseFilter")?.value || "ALL";
+
+      const filtered = baseList.filter(r => {
+        if (dFlt !== "ALL" && r.designation !== dFlt) return false;
+        if (cFlt !== "ALL" && r.course !== cFlt) return false;
+        if (q) {
+          const hay = `${r.name||""} ${r.cmsId||""} ${r.division||""} ${r.email||""} ${r.designation||""} ${r.course||""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return sortTraineeRecords(filtered);
+    }
+
+    function renderSelectedTestTrainees() {
+      if (!selectedAdminTestId) return;
+      const meta = buildAllTestFoldersMeta().find(m => m.folderKey === selectedAdminTestId) || {
+        folderKey: selectedAdminTestId,
+        examId: selectedAdminTestId,
+        title: selectedAdminTestId,
+        isScheduled: false
+      };
+      const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
+
+      document.getElementById("tdTitle").textContent = `📁 ${meta.title}`;
+      document.getElementById("tdStatusBadge").innerHTML = getTestStatusBadge(meta);
+      document.getElementById("tdMeta").textContent =
+        `Batch: ${hInfo.batchName} | Test No.: ${hInfo.testNo} | Date: ${hInfo.examDate} | Time: ${hInfo.examTime} | Exam ID: ${meta.examId}`;
+
+      const rows = getFilteredTraineesForTest(selectedAdminTestId);
+      document.getElementById("tdTotalCand").textContent = rows.length;
+
+      if (rows.length > 0) {
+        const top = rows[0];
+        const avgPct = (rows.reduce((s, r) => s + Number(r.pct || 0), 0) / rows.length).toFixed(1);
+        const autoCnt = rows.filter(r => r.autoSubmitted).length;
+        const manCnt = rows.length - autoCnt;
+        document.getElementById("tdTopScore").textContent = `${top.correct}/${top.totalQ}`;
+        document.getElementById("tdAvgPct").textContent = `${avgPct}%`;
+        document.getElementById("tdAutoCount").textContent = `${autoCnt} / ${manCnt}`;
+      } else {
+        document.getElementById("tdTopScore").textContent = "0";
+        document.getElementById("tdAvgPct").textContent = "0%";
+        document.getElementById("tdAutoCount").textContent = "0 / 0";
+      }
+
+      const tb = document.getElementById("admTableBody");
+      if (rows.length === 0) {
+        tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Is test mein abhi tak koi trainee submission nahi aaya hai.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = rows.map((r, idx) => {
+        const rank = idx + 1;
+        const rCls = rank === 1 ? "rank-1" : (rank === 2 ? "rank-2" : (rank === 3 ? "rank-3" : ""));
+        const safeFk = escapeHtml(selectedAdminTestId).replace(/'/g, "");
+        const safeCms = escapeHtml(r.cmsKey || sanitizeKey(r.cmsId)).replace(/'/g, "");
+        return `<tr>
+          <td><span class="rank-badge ${rCls}">#${rank}</span></td>
+          <td><b>${escapeHtml(r.name)}</b><br><span style="font-size:11px;color:#1e40af;font-weight:700;">CMS: ${escapeHtml(r.cmsId)}</span><br><span style="font-size:10.5px;color:#64748b;">${escapeHtml(r.email || "")}</span></td>
+          <td><b>${escapeHtml(r.division)}</b> • ${escapeHtml(r.designation)}<br><span style="font-size:11px;color:#475569;">${escapeHtml(r.course)}</span></td>
+          <td><b style="color:#15803d;">${r.correct}/${r.totalQ}</b><br><span style="font-size:11px;color:#475569;">(${Number(r.pct).toFixed(1)}%)</span></td>
+          <td>${formatSmartTime(r.timeUsedSec || 0)}<br><span style="font-size:10.5px;color:#64748b;">${r.autoSubmitted ? "Auto" : "Manual"}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="tbl-btn" onclick="viewSubmissionDetail('${safeFk}', '${safeCms}')">View</button>
+            <button type="button" class="tbl-btn del" onclick="confirmDeleteTraineeFromTest('${safeFk}', '${safeCms}')">Del</button>
           </td>
         </tr>`;
       }).join("");
@@ -2817,12 +3412,13 @@
     function copySavedExamLink(examId) {
       const ex = adminCreatedExams.find(x => x.id === examId);
       if (!ex) return;
+      const bn = ex.batchName || ex.bn || "—";
+      const tn = ex.testNo || ex.tn || ex.id;
       const waMsg =
         `🚆 *${ex.t}*\n` +
-        `📝 Questions: *${ex.n} MCQs* (Random)\n` +
-        `⏱ Duration: *${ex.m} Minutes* (Full timer starts AFTER login)\n` +
-        `🟢 Login Opens: ${formatDateTime(ex.s)}\n` +
-        `🔴 Login Closes: ${formatDateTime(ex.e)}\n\n` +
+        `👥 Batch: *${bn}* | 🔢 Test No.: *${tn}*\n` +
+        `📅 Date: ${formatDateOnly(ex.s)} | ⏱ Time: ${formatWindowTimeStr(ex.s, ex.e, ex.m)}\n` +
+        `📝 Questions: *${ex.n} MCQs* (Random • Full timer starts AFTER login)\n\n` +
         `👉 *Exam Link:*\n${ex.link}`;
       lastGenLink = ex.link;
       lastGenWaInvite = waMsg;
@@ -2832,17 +3428,11 @@
       safeScroll(document.getElementById("generatedLinkBox"), "center");
     }
 
-    function jumpToExamResults(examId) {
-      switchAdminTab("results");
-      document.getElementById("admExamFilter").value = examId;
-      renderAdminResultsTable();
-    }
-
     function confirmDeleteExam(examId) {
       openModal(
         "Delete Exam Link Entry?",
-        "Remove this exam from the Created Exams list? (Candidate submissions already recorded stay safe.)",
-        "Delete",
+        "Remove this exam link from the Created Exams list? (Trainee results in Test-Wise Data will stay safe unless deleted separately.)",
+        "Delete Link",
         "confirm-red",
         async () => {
           const base = getCleanDbUrl();
@@ -2860,98 +3450,18 @@
       );
     }
 
-    function populateAdminExamFilter() {
-      const sel = document.getElementById("admExamFilter");
-      const prevVal = sel.value || "ALL";
-      const examMap = new Map();
-      examMap.set("SETWISE_MASTER", "17-Set Master CBT (649Q)");
-      adminCreatedExams.forEach(ex => examMap.set(ex.id, ex.t));
-      adminSubmissions.forEach(sub => {
-        if (!examMap.has(sub.examId)) examMap.set(sub.examId, sub.examTitle || sub.examId);
-      });
-      sel.innerHTML = `<option value="ALL">Exam: All Exams &amp; 17-Set Master</option>`;
-      examMap.forEach((title, id) => {
-        const opt = document.createElement("option");
-        opt.value = id;
-        opt.textContent = `${title} (${id})`;
-        sel.appendChild(opt);
-      });
-      if ([...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
-    }
-
-    function getFilteredSubmissions() {
-      const q = (document.getElementById("admSearch").value || "").trim().toLowerCase();
-      const exFlt = document.getElementById("admExamFilter").value || "ALL";
-      const dFlt = document.getElementById("admDesigFilter").value || "ALL";
-      const cFlt = document.getElementById("admCourseFilter").value || "ALL";
-
-      const list = adminSubmissions.filter(r => {
-        if (exFlt !== "ALL" && r.examId !== exFlt) return false;
-        if (dFlt !== "ALL" && r.designation !== dFlt) return false;
-        if (cFlt !== "ALL" && r.course !== cFlt) return false;
-        if (q) {
-          const hay = `${r.name||""} ${r.cmsId||""} ${r.division||""} ${r.email||""} ${r.examTitle||""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      list.sort((a, b) => {
-        const pa = Number(a.pct || 0), pb = Number(b.pct || 0);
-        if (pb !== pa) return pb - pa;
-        if ((b.correct || 0) !== (a.correct || 0)) return (b.correct || 0) - (a.correct || 0);
-        return (a.timeUsedSec || 0) - (b.timeUsedSec || 0);
-      });
-      return list;
-    }
-
-    function renderAdminResultsTable() {
-      const rows = getFilteredSubmissions();
-      const uniqExams = new Set(adminSubmissions.map(r => r.examId)).size;
-
-      document.getElementById("admTotalCand").textContent = rows.length;
-      document.getElementById("admUniqueExams").textContent = uniqExams;
-
-      if (rows.length > 0) {
-        const top = rows[0];
-        const avgPct = (rows.reduce((s, r) => s + Number(r.pct || 0), 0) / rows.length).toFixed(1);
-        document.getElementById("admTopScore").textContent = `${top.correct}/${top.totalQ}`;
-        document.getElementById("admAvgPct").textContent = `${avgPct}%`;
-      } else {
-        document.getElementById("admTopScore").textContent = "0";
-        document.getElementById("admAvgPct").textContent = "0%";
-      }
-
-      const tb = document.getElementById("admTableBody");
-      if (rows.length === 0) {
-        tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">No matching candidate records found.</td></tr>`;
-        return;
-      }
-
-      tb.innerHTML = rows.map((r, idx) => {
-        const rank = idx + 1;
-        const rCls = rank === 1 ? "rank-1" : (rank === 2 ? "rank-2" : (rank === 3 ? "rank-3" : ""));
-        const safeKey = escapeHtml(r.recKey).replace(/'/g, "");
-        return `<tr>
-          <td><span class="rank-badge ${rCls}">#${rank}</span></td>
-          <td><b>${escapeHtml(r.name)}</b><br><span style="font-size:11px;color:#475569;">CMS: ${escapeHtml(r.cmsId)}</span><br><span style="font-size:10.5px;color:#64748b;">${escapeHtml(r.examTitle)}</span></td>
-          <td><b>${escapeHtml(r.division)}</b> • ${escapeHtml(r.designation)}<br><span style="font-size:11px;color:#475569;">${escapeHtml(r.course)}</span></td>
-          <td><b style="color:#15803d;">${r.correct}/${r.totalQ}</b><br><span style="font-size:11px;color:#475569;">(${Number(r.pct).toFixed(1)}%)</span></td>
-          <td>${formatSmartTime(r.timeUsedSec || 0)}</td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="tbl-btn" onclick="viewSubmissionDetail('${safeKey}')">View</button>
-            <button type="button" class="tbl-btn del" onclick="confirmDeleteSubmission('${safeKey}')">Del</button>
-          </td>
-        </tr>`;
-      }).join("");
-    }
-
-    function viewSubmissionDetail(recKey) {
-      const r = adminSubmissions.find(x => x.recKey === recKey);
+    function viewSubmissionDetail(folderKey, cmsKey) {
+      const list = adminByTest[folderKey] || [];
+      const r = list.find(x => (x.cmsKey || sanitizeKey(x.cmsId)) === cmsKey);
       if (!r) return;
+      const hInfo = getResolvedHeadingForFolder(folderKey);
       document.getElementById("cdTitle").textContent = `${r.name} (${r.cmsId})`;
       const pairs = [
-        ["Exam Title", r.examTitle || "—"],
+        ["Batch Name", hInfo.batchName],
+        ["Test No.", hInfo.testNo],
+        ["Date", hInfo.examDate],
+        ["Time", hInfo.examTime],
+        ["Test / Exam Title", r.examTitle || folderKey],
         ["Full Name", r.name || "—"],
         ["CMS ID", r.cmsId || "—"],
         ["Division", r.division || "—"],
@@ -2961,7 +3471,7 @@
         ["Score", `${r.correct} / ${r.totalQ} (${Number(r.pct).toFixed(1)}%)`],
         ["Breakdown", `Correct: ${r.correct} | Wrong: ${r.wrong} | Skipped: ${r.skipped}`],
         ["Time Taken", formatSmartTime(r.timeUsedSec || 0)],
-        ["Submission Type", r.autoSubmitted ? "Auto-Submitted (Time Up)" : "Manual Submit"],
+        ["Submission Mode", r.autoSubmitted ? "Auto-Submitted (Time Up)" : "Manual Submit"],
         ["Submitted At", r.submittedAt || "—"]
       ];
       if (r.setBreakdown) {
@@ -2980,21 +3490,33 @@
       document.getElementById("candDetailModal").classList.add("hidden");
     }
 
-    function confirmDeleteSubmission(recKey) {
+    function confirmDeleteTraineeFromTest(folderKey, cmsKey) {
+      const list = adminByTest[folderKey] || [];
+      const r = list.find(x => (x.cmsKey || sanitizeKey(x.cmsId)) === cmsKey);
+      const label = r ? `${r.name} (${r.cmsId})` : cmsKey;
       openModal(
-        "Delete Submission?",
-        "Permanently delete this candidate's exam submission record?",
+        "Delete Trainee Record?",
+        `Remove ${label} from this test only?`,
         "Yes, Delete",
         "confirm-red",
         async () => {
           const base = getCleanDbUrl();
           if (base) {
-            try { await fetch(`${base}/submissions/${encodeURIComponent(recKey)}.json`, { method: "DELETE" }); } catch (e) {}
+            try {
+              if (r && r._storageType === "flat" && r._flatKey) {
+                await fetch(`${base}/submissions/${encodeURIComponent(r._flatKey)}.json`, { method: "DELETE" });
+              } else {
+                const fPath = (r && r._folderKey) ? r._folderKey : folderKey;
+                const cPath = (r && r._childKey) ? r._childKey : cmsKey;
+                await fetch(`${base}/submissions/${encodeURIComponent(fPath)}/${encodeURIComponent(cPath)}.json`, { method: "DELETE" });
+              }
+            } catch (e) {}
           }
           try {
-            const map = JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}");
-            delete map[recKey];
-            localStorage.setItem(LOCAL_SUBS_KEY, JSON.stringify(map));
+            const raw = JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}");
+            if (raw[folderKey] && !raw[folderKey].cmsId) delete raw[folderKey][cmsKey];
+            if (r && r._flatKey && raw[r._flatKey]) delete raw[r._flatKey];
+            localStorage.setItem(LOCAL_SUBS_KEY, JSON.stringify(raw));
           } catch (e) {}
           refreshAdminAll();
         },
@@ -3002,55 +3524,214 @@
       );
     }
 
-    function confirmClearAllSubmissions() {
+    function confirmClearSingleTest() {
+      if (selectedAdminTestId) confirmClearTestByFolder(selectedAdminTestId);
+    }
+
+    function confirmClearTestByFolder(folderKey) {
+      const meta = buildAllTestFoldersMeta().find(m => m.folderKey === folderKey);
+      const tName = meta ? meta.title : folderKey;
+      const list = adminByTest[folderKey] || [];
       openModal(
-        "Clear ALL Submissions?",
-        "This will delete EVERY candidate submission from the Admin Panel. Use only when starting a completely fresh batch.",
-        "Delete All",
+        `Clear Data of "${tName}"?`,
+        `This will permanently delete ONLY the ${list.length} trainee record(s) belonging to "${tName}". All other tests' data will remain safe.`,
+        "Delete This Test Data",
         "confirm-red",
         async () => {
           const base = getCleanDbUrl();
           if (base) {
-            try { await fetch(`${base}/submissions.json`, { method: "DELETE" }); } catch (e) {}
+            try {
+              await fetch(`${base}/submissions/${encodeURIComponent(folderKey)}.json`, { method: "DELETE" });
+              const flatKeys = list.filter(x => x._storageType === "flat" && x._flatKey).map(x => x._flatKey);
+              for (const fk of flatKeys) {
+                await fetch(`${base}/submissions/${encodeURIComponent(fk)}.json`, { method: "DELETE" });
+              }
+            } catch (e) {}
           }
-          try { localStorage.removeItem(LOCAL_SUBS_KEY); } catch (e) {}
+          try {
+            const raw = JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}");
+            delete raw[folderKey];
+            list.forEach(x => { if (x._flatKey) delete raw[x._flatKey]; });
+            localStorage.setItem(LOCAL_SUBS_KEY, JSON.stringify(raw));
+          } catch (e) {}
           refreshAdminAll();
         },
         true
       );
     }
 
-    function exportAdminCSV() {
-      const rows = getFilteredSubmissions();
-      if (rows.length === 0) {
-        openModal("No Records", "No candidate submissions available in the current filter to export.", "OK", "confirm-blue", null, false);
-        return;
-      }
-      const headers = [
-        "Rank", "Exam Title", "Name", "CMS ID", "Division", "Designation",
-        "Course", "E-mail ID", "Score", "Total Questions", "Correct", "Wrong",
-        "Skipped", "Percentage", "Time Taken", "Submission Mode", "Submitted At"
-      ];
-      const csvEsc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const lines = [headers.map(csvEsc).join(",")];
-      rows.forEach((r, idx) => {
-        lines.push([
-          idx + 1, r.examTitle, r.name, r.cmsId, r.division, r.designation,
-          r.course, r.email, `${r.correct}/${r.totalQ}`, r.totalQ,
-          r.correct, r.wrong, r.skipped, `${Number(r.pct).toFixed(1)}%`,
-          formatSmartTime(r.timeUsedSec || 0), r.autoSubmitted ? "Auto" : "Manual", r.submittedAt
-        ].map(csvEsc).join(","));
-      });
-
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    // ==================== SEPARATE CSV & PRINTABLE RESULT SHEET PER TEST ====================
+    function triggerCSVDownload(lines, filename) {
+      const csvContent = "\uFEFF" + lines.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `RRB_ALP_CBT_Results_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function buildCSVLinesForRecords(rows, includeSetColumns, headingObj) {
+      const csvEsc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [];
+
+      // TOP RESULT SHEET HEADING BLOCK (Batch Name, Test No, Date, Time)
+      if (headingObj) {
+        lines.push([`RESULT SHEET — ${headingObj.title || "CBT EXAM"}`].map(csvEsc).join(","));
+        lines.push(["Batch Name", headingObj.batchName || "—", "Test No.", headingObj.testNo || "—"].map(csvEsc).join(","));
+        lines.push(["Date", headingObj.examDate || "—", "Time", headingObj.examTime || "—"].map(csvEsc).join(","));
+        lines.push(["Exam ID", headingObj.examId || "—", "Total Trainees", rows.length].map(csvEsc).join(","));
+        lines.push("");
+      }
+
+      const headers = [
+        "Rank", "Full Name", "CMS ID", "Division", "Designation", "Course", "E-mail ID",
+        "Score", "Total Questions", "Correct", "Wrong", "Skipped", "Percentage",
+        "Time Taken", "Submission Mode", "Submitted At"
+      ];
+      if (!headingObj) {
+        headers.splice(1, 0, "Batch Name", "Test No.", "Date", "Time", "Exam Title");
+      }
+      if (includeSetColumns) {
+        headers.push("Sets Submitted");
+        SETS.forEach(s => headers.push(`${s.name} (${s.count}Q)`));
+      }
+      lines.push(headers.map(csvEsc).join(","));
+
+      rows.forEach((r, idx) => {
+        const row = [
+          idx + 1, r.name || "", r.cmsId || "", r.division || "", r.designation || "",
+          r.course || "", r.email || "", `${r.correct}/${r.totalQ}`, r.totalQ,
+          r.correct, r.wrong, r.skipped, `${Number(r.pct).toFixed(1)}%`,
+          formatSmartTime(r.timeUsedSec || 0), r.autoSubmitted ? "Auto" : "Manual", r.submittedAt || ""
+        ];
+        if (!headingObj) {
+          const hRow = getResolvedHeadingForFolder(r.examFolder || sanitizeKey(r.examId || ""));
+          row.splice(1, 0, hRow.batchName, hRow.testNo, hRow.examDate, hRow.examTime, r.examTitle || "");
+        }
+        if (includeSetColumns) {
+          row.push(`${r.setsSubmitted || 0}/17`);
+          SETS.forEach(s => {
+            const sc = r.setBreakdown && r.setBreakdown[String(s.id)];
+            row.push(sc ? `${sc.c}/${sc.t}` : "-");
+          });
+        }
+        lines.push(row.map(csvEsc).join(","));
+      });
+      return lines;
+    }
+
+    function makeSafeFileSlug(str) {
+      return String(str || "Test").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32) || "Test";
+    }
+
+    function exportTestCSVByFolder(folderKey) {
+      const list = sortTraineeRecords(adminByTest[folderKey] || []);
+      if (list.length === 0) {
+        openModal("No Trainee Data", "Is test mein abhi koi trainee submission nahi hai, isliye CSV empty hai.", "OK", "confirm-blue", null, false);
+        return;
+      }
+      const hInfo = getResolvedHeadingForFolder(folderKey);
+      const isMaster = (folderKey === "SETWISE_MASTER");
+      const lines = buildCSVLinesForRecords(list, isMaster, hInfo);
+      const fname = `ResultSheet_${makeSafeFileSlug(hInfo.batchName)}_${makeSafeFileSlug(hInfo.testNo)}_${new Date().toISOString().slice(0, 10)}.csv`;
+      triggerCSVDownload(lines, fname);
+    }
+
+    function exportSelectedTestCSV() {
+      if (!selectedAdminTestId) return;
+      saveCustomHeadingOverride();
+      const rows = getFilteredTraineesForTest(selectedAdminTestId);
+      if (rows.length === 0) {
+        openModal("No Trainee Data", "Current filter mein koi trainee record nahi mila.", "OK", "confirm-blue", null, false);
+        return;
+      }
+      const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
+      const isMaster = (selectedAdminTestId === "SETWISE_MASTER");
+      const lines = buildCSVLinesForRecords(rows, isMaster, hInfo);
+      const fname = `ResultSheet_${makeSafeFileSlug(hInfo.batchName)}_${makeSafeFileSlug(hInfo.testNo)}_${new Date().toISOString().slice(0, 10)}.csv`;
+      triggerCSVDownload(lines, fname);
+    }
+
+    function printSelectedTestResultSheet() {
+      if (!selectedAdminTestId) return;
+      saveCustomHeadingOverride();
+      const rows = getFilteredTraineesForTest(selectedAdminTestId);
+      if (rows.length === 0) {
+        openModal("No Trainee Data", "Print karne ke liye is test mein koi trainee submission nahi mila.", "OK", "confirm-blue", null, false);
+        return;
+      }
+      const hInfo = getResolvedHeadingForFolder(selectedAdminTestId);
+      const trHtml = rows.map((r, i) => `
+        <tr>
+          <td style="text-align:center;font-weight:700;">${i + 1}</td>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.cmsId)}</td>
+          <td>${escapeHtml(r.division)}</td>
+          <td>${escapeHtml(r.designation)}</td>
+          <td>${escapeHtml(r.course)}</td>
+          <td>${escapeHtml(r.email)}</td>
+          <td style="text-align:center;font-weight:700;">${r.correct}/${r.totalQ}</td>
+          <td style="text-align:center;">${Number(r.pct).toFixed(1)}%</td>
+          <td style="text-align:center;">${formatSmartTime(r.timeUsedSec || 0)}</td>
+        </tr>
+      `).join("");
+
+      const printHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Result Sheet - ${escapeHtml(hInfo.batchName)} - ${escapeHtml(hInfo.testNo)}</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:18px;color:#0f172a;}
+          .hdr{border:2px solid #0f172a;padding:12px 14px;margin-bottom:14px;border-radius:6px;}
+          .hdr h2{margin:0 0 8px;text-align:center;font-size:18px;text-transform:uppercase;}
+          .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px;}
+          table{width:100%;border-collapse:collapse;font-size:12px;}
+          th,td{border:1px solid #334155;padding:6px 5px;text-align:left;}
+          th{background:#e2e8f0;font-weight:700;}
+          @media print{.noprint{display:none;}}
+        </style></head><body>
+        <div class="noprint" style="margin-bottom:10px;text-align:right;">
+          <button onclick="window.print()" style="padding:8px 14px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">🖨 Print / Save as PDF</button>
+        </div>
+        <div class="hdr">
+          <h2>RESULT SHEET — ${escapeHtml(hInfo.title)}</h2>
+          <div class="meta">
+            <div><b>Batch Name:</b> ${escapeHtml(hInfo.batchName)}</div>
+            <div><b>Test No.:</b> ${escapeHtml(hInfo.testNo)}</div>
+            <div><b>Date:</b> ${escapeHtml(hInfo.examDate)}</div>
+            <div><b>Time:</b> ${escapeHtml(hInfo.examTime)}</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Rank</th><th>Full Name</th><th>CMS ID</th><th>Division</th><th>Designation</th><th>Course</th><th>E-mail ID</th><th>Score</th><th>%</th><th>Time Taken</th></tr></thead>
+          <tbody>${trHtml}</tbody>
+        </table>
+      </body></html>`;
+
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+      } else {
+        openModal("Pop-up Blocked", "Browser blocked the print tab. Please allow pop-ups or use Download Result Sheet (CSV).", "OK", "confirm-blue", null, false);
+      }
+    }
+
+    function exportAllTestsCombinedCSV() {
+      const allSorted = [];
+      buildAllTestFoldersMeta().forEach(meta => {
+        const list = sortTraineeRecords(adminByTest[meta.folderKey] || []);
+        list.forEach(r => allSorted.push(r));
+      });
+      if (allSorted.length === 0) {
+        openModal("No Records", "Kisi bhi test mein abhi koi submission nahi hai.", "OK", "confirm-blue", null, false);
+        return;
+      }
+      const lines = buildCSVLinesForRecords(allSorted, false, null);
+      lines.unshift(`"ALL TESTS COMBINED RESULT SHEET — Exported on ${formatDateTime(Date.now())}"`);
+      triggerCSVDownload(lines, `ALL_TESTS_COMBINED_${new Date().toISOString().slice(0, 10)}.csv`);
     }
 
     // Boot portal
