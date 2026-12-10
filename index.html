@@ -606,6 +606,33 @@
       padding: 12px;
       margin-bottom: 12px;
     }
+
+    /* WAITING ROOM SCREEN */
+    .wait-clock-box {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+      padding: 16px 12px;
+      margin: 10px 0 14px;
+    }
+    .wait-clock {
+      font-size: 38px;
+      font-weight: 900;
+      color: #1e3a8a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 6px 0;
+    }
+    .wait-cand-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
@@ -855,6 +882,31 @@
         </div>
       </div>
 
+      <!-- ==================== SCHEDULED EXAM WAITING ROOM ==================== -->
+      <div id="waitingScreen" class="hidden">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:12.5px; font-weight:800; color:#92400e; background:#fef3c7; border:1.5px solid #f59e0b; display:inline-block; padding:4px 12px; border-radius:16px; margin-bottom:8px;">
+            ⏳ LOGIN COMPLETE — WAITING FOR EXAM START
+          </div>
+          <h2 id="waitExamTitle" style="margin:4px 0 4px; font-size:19px;">Scheduled CBT Exam</h2>
+          <div id="waitExamSub" style="font-size:13px; color:#475569; margin-bottom:10px;"></div>
+
+          <div class="wait-clock-box">
+            <div style="font-size:12px; font-weight:800; color:#1e40af; letter-spacing:0.5px; text-transform:uppercase;">Exam Starts Automatically In</div>
+            <div id="waitCountdown" class="wait-clock">00:00</div>
+            <div id="waitWindowLine" style="font-size:12.5px; color:#334155; font-weight:700;"></div>
+          </div>
+
+          <div id="waitCandBox" class="wait-cand-box"></div>
+
+          <div class="info-strip" style="text-align:left; margin-top:12px; margin-bottom:12px;">
+            ✅ <strong>Waiting Mode Active:</strong> Jaise hi fixed Start Time hoga, sabhi trainees ka exam <strong>ek saath automatically start</strong> ho jayega aur fixed End Time par <strong>ek saath auto-submit</strong> hoga. Is screen ko open rakhein.
+          </div>
+
+          <button type="button" class="btn btn-outline" onclick="exitWaitingRoomToEdit()">← Edit Login Details</button>
+        </div>
+      </div>
+
       <!-- ==================== MODE B: SCHEDULED RANDOM EXAM SCREEN ==================== -->
       <div id="schedExamScreen" class="hidden">
         <div id="schedNavCard" class="card">
@@ -979,6 +1031,7 @@
                   <button type="button" class="preset-chip" onclick="setAdmVal('admDuration',20)">20m</button>
                   <button type="button" class="preset-chip" onclick="setAdmVal('admDuration',30)">30m</button>
                   <button type="button" class="preset-chip" onclick="setAdmVal('admDuration',60)">1 Hr</button>
+                  <button type="button" class="preset-chip" onclick="setAdmVal('admDuration',120)">2 Hr</button>
                   <button type="button" class="preset-chip" onclick="setAdmVal('admDuration',180)">3 Hr</button>
                 </div>
               </div>
@@ -989,9 +1042,9 @@
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="admEndDt">Entry Close Date &amp; Time (Auto-Set)</label>
+                <label class="field-label" for="admEndDt">Exam End Date &amp; Time (Fixed Auto-Submit)</label>
                 <input type="datetime-local" id="admEndDt" readonly style="background:#f1f5f9; color:#334155; cursor:not-allowed;">
-                <span style="font-size:11.5px; color:#475569; margin-top:4px;">⏱ Auto-set = Start Time + Duration. Each candidate gets full duration starting AFTER login!</span>
+                <span style="font-size:11.5px; color:#475569; margin-top:4px;">⏱ Fixed Exam Window = Start Time + Duration. Early login par Waiting Timer dikhega; late join par kam time milega; sabka auto-submit ek saath End Time par hoga.</span>
               </div>
             </div>
 
@@ -1004,7 +1057,7 @@
             <button type="button" class="btn btn-green" onclick="generateScheduledExamLink()">Generate Random Exam Link</button>
 
             <div id="generatedLinkBox" class="link-output-box hidden">
-              <div style="font-weight:700; color:#14532d; font-size:14.5px;">✅ Exam Link Ready (Fresh Random Questions + Full Timer Starts After Login)</div>
+              <div style="font-weight:700; color:#14532d; font-size:14.5px;">✅ Exam Link Ready (Fixed Time Window • Early Waiting Room • Sync Auto-Submit)</div>
               <div id="genUrlText" class="link-url-box"></div>
               <div class="btn-row" style="margin-top:0;">
                 <button type="button" class="btn" style="margin-top:0; padding:10px; font-size:13.5px;" onclick="copyGenLink()">Copy Exam Link</button>
@@ -1245,6 +1298,8 @@
     let activeQIndices = [];
     let activeDurationSec = 20 * 60;
     let schedLoginTs = null;
+    let schedStartActualTs = null;
+    let schedSubmitTs = null;
     let schedPersonalEndTs = null;
     let schedRemainingSec = 20 * 60;
     let schedUserAnswers = {};
@@ -1252,6 +1307,7 @@
     let schedSubmitted = false;
     let schedAutoSubmitted = false;
     let schedTicker = null;
+    let waitingTicker = null;
     let lastSchedWaText = "";
 
     // ==================== ADMIN STATE ====================
@@ -1518,7 +1574,7 @@
         return;
       }
 
-      // Admin Scheduled Random Exam Mode (?e=...)
+      // Admin Scheduled Random Exam Mode (?e=...) — FIXED SYNCHRONIZED TIME WINDOW
       document.getElementById("setWiseTimeBox").classList.add("hidden");
       const now = Date.now();
       const sTs = scheduledExam.s;
@@ -1530,29 +1586,35 @@
         <div class="sched-grid">
           ${bnHtml}${tnHtml}
           <div>📝 <b>Questions:</b> ${scheduledExam.n} (Random)</div>
-          <div>⏱ <b>Your Exam Time:</b> ${scheduledExam.m} Mins (Starts AFTER Login)</div>
-          <div>🟢 <b>Login Opens:</b> ${formatDateTime(sTs)}</div>
-          <div>🔴 <b>Login Closes:</b> ${formatDateTime(eTs)}</div>
+          <div>⏱ <b>Fixed Duration:</b> ${scheduledExam.m} Mins</div>
+          <div>🟢 <b>Fixed Start:</b> ${formatDateTime(sTs)}</div>
+          <div>🔴 <b>Fixed End (Auto-Submit):</b> ${formatDateTime(eTs)}</div>
         </div>
       `;
 
       if (now < sTs) {
         const waitSec = Math.ceil((sTs - now) / 1000);
         banner.className = "schedule-box upcoming";
-        banner.innerHTML = `<strong>⏳ Scheduled Exam: ${escapeHtml(scheduledExam.t)}</strong><br>Login opens in <strong>${formatSmartTime(waitSec)}</strong>. Fill your details below while waiting — your <b>${scheduledExam.m}-minute timer</b> will start ONLY after you click Login &amp; Start Exam.${metaHtml}`;
-        btn.disabled = true;
-        btn.textContent = `Locked — Opens in ${formatSmartTime(waitSec)}`;
+        banner.innerHTML =
+          `<strong>⏳ Scheduled Exam: ${escapeHtml(scheduledExam.t)}</strong><br>` +
+          `Exam starts in <strong>${formatSmartTime(waitSec)}</strong>. Aap abhi <b>Login karke Waiting Room</b> mein ja sakte hain — exact start time par sabka exam <b>ek saath start</b> hoga.${metaHtml}`;
+        btn.disabled = false;
+        btn.textContent = `Login & Enter Waiting Room (Starts in ${formatSmartTime(waitSec)})`;
       } else if (now >= eTs) {
         banner.className = "schedule-box ended";
-        banner.innerHTML = `<strong>🔒 Login Window Closed: ${escapeHtml(scheduledExam.t)}</strong><br>Entry window ended on <b>${formatDateTime(eTs)}</b>. New logins are closed (if you already logged in or submitted on this phone, enter your CMS ID to resume/view scorecard).${metaHtml}`;
+        banner.innerHTML =
+          `<strong>🔒 Exam Ended: ${escapeHtml(scheduledExam.t)}</strong><br>` +
+          `Fixed exam time <b>${formatDateTime(eTs)}</b> par khatam ho gaya hai. Naye attempts band hain (agar aapne is phone par submit kiya tha toh CMS ID daal kar scorecard dekh sakte hain).${metaHtml}`;
         btn.disabled = false;
-        btn.textContent = "Resume Active Attempt / Check Scorecard";
+        btn.textContent = "Check Submitted Scorecard / Exam Ended";
       } else {
-        const leftWinSec = Math.floor((eTs - now) / 1000);
+        const leftWinSec = Math.max(1, Math.ceil((eTs - now) / 1000));
         banner.className = "schedule-box live";
-        banner.innerHTML = `<strong>🟢 LIVE EXAM: ${escapeHtml(scheduledExam.t)}</strong><br>Login window is OPEN (closes in <b>${formatSmartTime(leftWinSec)}</b>). Your full <b>${scheduledExam.m}:00 timer starts ONLY AFTER you click Login &amp; Start</b>!${metaHtml}`;
+        banner.innerHTML =
+          `<strong>🟢 LIVE EXAM: ${escapeHtml(scheduledExam.t)}</strong><br>` +
+          `Exam chal raha hai! Fixed end time <b>${formatTimeOnly(eTs)}</b> hai (Remaining: <b>${formatSmartTime(leftWinSec)}</b>). Late join karne par sirf bacha hua time milega aur sabka auto-submit ek saath hoga.${metaHtml}`;
         btn.disabled = false;
-        btn.textContent = `Login & Start Exam (${scheduledExam.n} Random Qs • Full ${scheduledExam.m} Mins)`;
+        btn.textContent = `Login & Join Live Exam (${formatSmartTime(leftWinSec)} Remaining)`;
       }
     }
 
@@ -1566,7 +1628,7 @@
           scheduledExam = decoded;
           document.getElementById("headerTitle").textContent = decoded.t || "Scheduled CBT Online Exam";
           document.getElementById("headerSub").textContent =
-            `${decoded.n} Random Questions • Full ${decoded.m} Min Timer Starts After Login • No Hints`;
+            `Fixed Time: ${formatTimeOnly(decoded.s)} – ${formatTimeOnly(decoded.e)} (${decoded.m}m) • ${decoded.n} Random Qs • Sync Auto-Submit`;
         }
       }
       updateLobbyStatus();
@@ -2267,7 +2329,8 @@
     }
 
     // =========================================================================
-    // MODE B: ADMIN-SCHEDULED RANDOM EXAM (?e=...) — TIMER STARTS AFTER LOGIN
+    // MODE B: ADMIN-SCHEDULED RANDOM EXAM (?e=...)
+    // FIXED WINDOW: Early Login -> Waiting Room -> Sync Start -> Sync End/Auto-Submit
     // =========================================================================
     function getSchedSessionKey(examId, cmsId) {
       return `${sanitizeKey(examId)}__${sanitizeKey(cmsId)}`;
@@ -2285,6 +2348,8 @@
           qIndices: activeQIndices,
           durationSec: activeDurationSec,
           loginTs: schedLoginTs,
+          startActualTs: schedStartActualTs,
+          submitTs: schedSubmitTs,
           personalEndTs: schedPersonalEndTs,
           remainingSec: Math.max(0, schedRemainingSec),
           userAnswers: schedUserAnswers,
@@ -2298,17 +2363,87 @@
 
     function startScheduledExamAfterLogin(profile) {
       const now = Date.now();
-      const errEl = document.getElementById("startErr");
+      candidate = profile;
+      activeExamId = scheduledExam.id;
+      activeExamTitle = scheduledExam.t;
+      activeDurationSec = scheduledExam.m * 60;
+      schedPersonalEndTs = scheduledExam.e; // FIXED END TIME FOR EVERYONE
 
+      // If trainee logged in BEFORE fixed start time -> Enter Waiting Room!
       if (now < scheduledExam.s) {
-        errEl.textContent = "Exam has not started yet. Please wait for the scheduled start time.";
+        enterWaitingRoom();
         return;
       }
 
+      // Otherwise (live window or after end time) -> Launch or check submitted scorecard
+      beginOrResumeScheduledExam(profile);
+    }
+
+    function enterWaitingRoom() {
+      clearInterval(lobbyTicker);
+      clearInterval(waitingTicker);
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("schedExamScreen").classList.add("hidden");
+      document.getElementById("schedResultScreen").classList.add("hidden");
+      document.getElementById("schedStickyBar").classList.add("hidden");
+      document.getElementById("waitingScreen").classList.remove("hidden");
+
+      const bnPart = scheduledExam.bn ? `Batch: ${scheduledExam.bn}` : "";
+      const tnPart = scheduledExam.tn ? `Test No.: ${scheduledExam.tn}` : "";
+      const subParts = [bnPart, tnPart, `${scheduledExam.n} Random Qs`, `${scheduledExam.m} Mins`].filter(Boolean);
+
+      document.getElementById("waitExamTitle").textContent = scheduledExam.t || "Scheduled CBT Exam";
+      document.getElementById("waitExamSub").textContent = subParts.join(" • ");
+      document.getElementById("waitWindowLine").textContent =
+        `Fixed Window: ${formatDateOnly(scheduledExam.s)} • ${formatTimeOnly(scheduledExam.s)} – ${formatTimeOnly(scheduledExam.e)}`;
+
+      document.getElementById("waitCandBox").innerHTML =
+        `<div><strong>Name:</strong> ${escapeHtml(candidate.name)} &nbsp;|&nbsp; <strong>CMS ID:</strong> ${escapeHtml(candidate.cmsId)}</div>` +
+        `<div><strong>Division:</strong> ${escapeHtml(candidate.division)} &nbsp;|&nbsp; <strong>Designation:</strong> ${escapeHtml(candidate.designation)} &nbsp;|&nbsp; <strong>Course:</strong> ${escapeHtml(candidate.course)}</div>` +
+        `<div><strong>E-mail:</strong> ${escapeHtml(candidate.email)}</div>`;
+
+      updateWaitingCountdownTick();
+      waitingTicker = setInterval(updateWaitingCountdownTick, 500);
+      window.scrollTo(0, 0);
+    }
+
+    function updateWaitingCountdownTick() {
+      if (!scheduledExam || document.getElementById("waitingScreen").classList.contains("hidden")) {
+        clearInterval(waitingTicker);
+        return;
+      }
+      const now = Date.now();
+      const leftSec = Math.ceil((scheduledExam.s - now) / 1000);
+      if (leftSec <= 0) {
+        clearInterval(waitingTicker);
+        document.getElementById("waitingScreen").classList.add("hidden");
+        // Auto-start exam for everyone simultaneously!
+        beginOrResumeScheduledExam(candidate);
+        return;
+      }
+      document.getElementById("waitCountdown").textContent = formatSmartTime(leftSec);
+    }
+
+    function exitWaitingRoomToEdit() {
+      clearInterval(waitingTicker);
+      document.getElementById("waitingScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      updateLobbyStatus();
+      clearInterval(lobbyTicker);
+      lobbyTicker = setInterval(updateLobbyStatus, 1000);
+      window.scrollTo(0, 0);
+    }
+
+    function beginOrResumeScheduledExam(profile) {
+      const now = Date.now();
+      const errEl = document.getElementById("startErr");
       activeExamId = scheduledExam.id;
       activeExamTitle = scheduledExam.t;
+      activeDurationSec = scheduledExam.m * 60;
+      schedPersonalEndTs = scheduledExam.e; // FIXED END TIME FOR EVERYONE
 
-      // Check if this CMS ID already logged in / submitted on this device
+      // Check if this CMS ID already started or submitted on this device
       try {
         const all = JSON.parse(localStorage.getItem(SCHED_STORE_KEY) || "{}");
         const saved = all[getSchedSessionKey(activeExamId, profile.cmsId)];
@@ -2317,13 +2452,15 @@
           activeQIndices = saved.qIndices || [];
           activeDurationSec = saved.durationSec || (scheduledExam.m * 60);
           schedLoginTs = saved.loginTs || now;
-          schedPersonalEndTs = saved.personalEndTs || (schedLoginTs + activeDurationSec * 1000);
+          schedStartActualTs = saved.startActualTs || Math.max(scheduledExam.s, schedLoginTs);
+          schedSubmitTs = saved.submitTs || null;
+          schedPersonalEndTs = scheduledExam.e;
           schedUserAnswers = saved.userAnswers || {};
           schedMarkedSet = saved.markedSet || {};
           schedSubmitted = !!saved.submitted;
           schedAutoSubmitted = !!saved.autoSubmitted;
 
-          const realLeft = Math.max(0, Math.ceil((schedPersonalEndTs - now) / 1000));
+          const realLeft = Math.max(0, Math.ceil((scheduledExam.e - now) / 1000));
           schedRemainingSec = realLeft;
 
           if (schedSubmitted || realLeft <= 0) {
@@ -2331,10 +2468,12 @@
               schedSubmitted = true;
               schedAutoSubmitted = true;
               schedRemainingSec = 0;
+              schedSubmitTs = scheduledExam.e;
               saveSchedSession();
               syncSchedToCloud();
             }
             clearInterval(lobbyTicker);
+            clearInterval(waitingTicker);
             showSchedResultScreen();
             return;
           }
@@ -2343,19 +2482,23 @@
         }
       } catch (e) {}
 
-      // For brand-new logins, check if entry window has closed
+      // Brand new attempt — check if fixed end time has passed
       if (now >= scheduledExam.e) {
-        errEl.textContent = "This exam's login window has closed. New attempts are not allowed.";
+        document.getElementById("waitingScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        errEl.textContent = `Fixed exam time ended at ${formatDateTime(scheduledExam.e)}. New attempts are closed.`;
         return;
       }
 
-      // Fresh random questions & FULL exam duration starting RIGHT NOW (after login!)
+      // Fresh random questions; remaining time strictly capped to FIXED END TIME (scheduledExam.e)!
+      // On-time / waiting-room trainees get full duration; latecomers get reduced remaining time.
       candidate = profile;
       activeQIndices = pickRandomQuestions(scheduledExam.p || "ALL", scheduledExam.n);
-      activeDurationSec = scheduledExam.m * 60;
-      schedLoginTs = Date.now();
-      schedPersonalEndTs = schedLoginTs + activeDurationSec * 1000;
-      schedRemainingSec = activeDurationSec;
+      schedLoginTs = now;
+      schedStartActualTs = Math.max(scheduledExam.s, now);
+      schedSubmitTs = null;
+      schedPersonalEndTs = scheduledExam.e;
+      schedRemainingSec = Math.max(1, Math.ceil((scheduledExam.e - now) / 1000));
       schedUserAnswers = {};
       schedMarkedSet = {};
       schedSubmitted = false;
@@ -2366,7 +2509,9 @@
 
     function enterSchedWorkspace() {
       clearInterval(lobbyTicker);
+      clearInterval(waitingTicker);
       document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("waitingScreen").classList.add("hidden");
       document.getElementById("schedResultScreen").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.remove("hidden");
       document.getElementById("schedExamScreen").classList.remove("hidden");
@@ -2374,8 +2519,21 @@
       document.getElementById("totalQSticky").textContent = activeQIndices.length;
       document.getElementById("schedDispCand").textContent =
         `${candidate.name} (${candidate.cmsId}) • ${candidate.division} • ${candidate.designation} • ${candidate.course}`;
-      document.getElementById("schedTimerInfo").textContent =
-        `⏱ Timer started at login (${formatDateTime(schedLoginTs)}) • Auto-submits at ${formatDateTime(schedPersonalEndTs)}`;
+
+      const lateSec = Math.max(0, Math.floor((schedStartActualTs - scheduledExam.s) / 1000));
+      const timerInfoEl = document.getElementById("schedTimerInfo");
+      if (lateSec >= 30) {
+        const lateMins = Math.floor(lateSec / 60);
+        const lateRem = lateSec % 60;
+        const lateTxt = lateMins > 0 ? `${lateMins}m ${lateRem}s` : `${lateRem}s`;
+        timerInfoEl.style.color = "#b45309";
+        timerInfoEl.textContent =
+          `⚠️ Late Entry (${lateTxt} late) • Fixed End Time: ${formatTimeOnly(scheduledExam.e)} (Sabka exam ek saath auto-submit hoga)`;
+      } else {
+        timerInfoEl.style.color = "#1e40af";
+        timerInfoEl.textContent =
+          `⏱ Fixed Exam Window: ${formatTimeOnly(scheduledExam.s)} – ${formatTimeOnly(scheduledExam.e)} • Sabka exam ek saath auto-submit hoga`;
+      }
 
       buildSchedExamUI();
       saveSchedSession();
@@ -2488,28 +2646,44 @@
       saveSchedSession();
     }
 
+    function syncSchedClockTick() {
+      if (schedSubmitted || !scheduledExam) { clearInterval(schedTicker); return; }
+      const pill = document.getElementById("timerPill");
+      // Strictly synchronized to Fixed Exam End Time (scheduledExam.e)
+      schedRemainingSec = Math.max(0, Math.ceil((scheduledExam.e - Date.now()) / 1000));
+      pill.textContent = formatSmartTime(schedRemainingSec);
+      if (schedRemainingSec <= 120) pill.classList.add("danger");
+
+      if (schedRemainingSec <= 0) {
+        clearInterval(schedTicker);
+        finalizeSchedSubmission(true);
+      }
+    }
+
     function startSchedTimer() {
       clearInterval(schedTicker);
       const pill = document.getElementById("timerPill");
       pill.classList.remove("danger");
-      pill.textContent = formatSmartTime(schedRemainingSec);
+      syncSchedClockTick();
 
       let tick = 0;
       schedTicker = setInterval(() => {
         if (schedSubmitted) { clearInterval(schedTicker); return; }
         tick++;
-        // Real-clock accurate countdown from candidate's login timestamp
-        schedRemainingSec = Math.max(0, Math.ceil((schedPersonalEndTs - Date.now()) / 1000));
-        pill.textContent = formatSmartTime(schedRemainingSec);
-        if (schedRemainingSec <= 120) pill.classList.add("danger");
+        syncSchedClockTick();
         if (tick % 5 === 0) saveSchedSession();
-
-        if (schedRemainingSec <= 0) {
-          clearInterval(schedTicker);
-          finalizeSchedSubmission(true);
-        }
       }, 1000);
     }
+
+    // Handle mobile screen lock / tab switch immediately
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (scheduledExam && !document.getElementById("waitingScreen").classList.contains("hidden")) {
+        updateWaitingCountdownTick();
+      } else if (scheduledExam && !document.getElementById("schedExamScreen").classList.contains("hidden") && !schedSubmitted) {
+        syncSchedClockTick();
+      }
+    });
 
     function confirmSubmitSchedExam() {
       if (schedSubmitted) return;
@@ -2526,14 +2700,16 @@
       if (schedSubmitted) return;
       schedSubmitted = true;
       schedAutoSubmitted = !!isAuto;
+      schedSubmitTs = isAuto ? scheduledExam.e : Math.min(Date.now(), scheduledExam.e);
+      if (isAuto) schedRemainingSec = 0;
       clearInterval(schedTicker);
       saveSchedSession();
       syncSchedToCloud();
       showSchedResultScreen();
       if (isAuto) {
         openModal(
-          "Time Up — Auto Submitted!",
-          "Your full exam duration has ended. All your saved answers have been submitted automatically.",
+          "Fixed Exam Time Over — Auto Submitted!",
+          `Exam end time (${formatTimeOnly(scheduledExam.e)}) reached. Sabhi trainees ke saved answers ek saath automatically submit ho gaye hain.`,
           "View Scorecard",
           "confirm-blue",
           null,
@@ -2552,12 +2728,15 @@
       });
       const total = activeQIndices.length;
       const pct = total > 0 ? ((correct / total) * 100).toFixed(1) : "0.0";
-      const timeUsedSec = Math.max(0, activeDurationSec - Math.max(0, schedRemainingSec));
+      const endRef = schedSubmitTs || Math.min(Date.now(), scheduledExam ? scheduledExam.e : Date.now());
+      const startRef = schedStartActualTs || (scheduledExam ? scheduledExam.s : endRef);
+      const timeUsedSec = Math.max(0, Math.min(activeDurationSec, Math.round((endRef - startRef) / 1000)));
       return { correct, wrong, skipped, total, pct, timeUsedSec };
     }
 
     function showSchedResultScreen() {
       document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("waitingScreen").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.add("hidden");
       document.getElementById("schedExamScreen").classList.add("hidden");
       document.getElementById("schedResultScreen").classList.remove("hidden");
@@ -2837,6 +3016,7 @@
     function openAdminPanel() {
       const views = [
         ["start", "startScreen"],
+        ["waiting", "waitingScreen"],
         ["setExam", "setExamScreen"],
         ["overall", "overallScreen"],
         ["schedExam", "schedExamScreen"],
@@ -2880,6 +3060,9 @@
         document.getElementById("schedExamScreen").classList.remove("hidden");
       } else if (adminPrevView === "schedResult") {
         document.getElementById("schedResultScreen").classList.remove("hidden");
+      } else if (adminPrevView === "waiting") {
+        document.getElementById("waitingScreen").classList.remove("hidden");
+        updateWaitingCountdownTick();
       } else {
         document.getElementById("startScreen").classList.remove("hidden");
       }
@@ -3004,7 +3187,7 @@
         `🚆 *${title}*\n` +
         `👥 Batch: *${batchName}* | 🔢 Test No.: *${testNo}*\n` +
         `📅 Date: ${formatDateOnly(sTs)} | ⏱ Time: ${formatWindowTimeStr(sTs, eTs, mins)}\n` +
-        `📝 Questions: *${qCount} MCQs* (Random • Full timer starts AFTER login)\n\n` +
+        `📝 Questions: *${qCount} MCQs* (Random • Early login allowed; sabka start & auto-submit ek saath fixed time par)\n\n` +
         `👉 *Open Exam Link:*\n${fullLink}\n\n` +
         `_Keep your CMS ID, Division, Designation, Course & Email ready._`;
 
@@ -3418,7 +3601,7 @@
         `🚆 *${ex.t}*\n` +
         `👥 Batch: *${bn}* | 🔢 Test No.: *${tn}*\n` +
         `📅 Date: ${formatDateOnly(ex.s)} | ⏱ Time: ${formatWindowTimeStr(ex.s, ex.e, ex.m)}\n` +
-        `📝 Questions: *${ex.n} MCQs* (Random • Full timer starts AFTER login)\n\n` +
+        `📝 Questions: *${ex.n} MCQs* (Random • Early login allowed; sabka start & auto-submit ek saath fixed time par)\n\n` +
         `👉 *Exam Link:*\n${ex.link}`;
       lastGenLink = ex.link;
       lastGenWaInvite = waMsg;
