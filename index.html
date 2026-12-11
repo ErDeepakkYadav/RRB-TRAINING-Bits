@@ -480,13 +480,99 @@
     /* ADMIN STYLES */
     .admin-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 16px;
       background: #f1f5f9;
       padding: 4px;
       border-radius: 10px;
       border: 1px solid var(--border-soft);
+    }
+    .admin-tabs.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (max-width: 560px) {
+      .admin-tabs { grid-template-columns: 1fr; }
+      .admin-tabs.two-col { grid-template-columns: 1fr 1fr; }
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .role-badge.adm { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .role-badge.inst { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+    .login-role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+    .lr-btn {
+      padding: 8px 6px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .lr-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .link-action-btn {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline-block;
+      margin-top: 8px;
+    }
+    .sec-subcard {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .sec-subcard h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .creator-chip {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      margin-top: 3px;
+    }
+    .creator-chip.inst {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #93c5fd;
     }
     .atab-btn {
       padding: 10px;
@@ -1056,6 +1142,63 @@
       cursor: pointer;
     }
     .switch-home-inline:hover { background: #ffffff; }
+
+    /* TRAINEE PREVIOUS ATTEMPTS / CLOUD HISTORY */
+    .prev-attempts-box {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+    }
+    .pa-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .pa-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 7px;
+      font-size: 12.5px;
+    }
+    .pa-title { font-weight: 800; color: #0f172a; font-size: 13.5px; }
+    .pa-sub { font-size: 11.5px; color: #475569; margin-top: 2px; }
+    .attempt-pill-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #4ade80;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .restored-strip {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1136,7 +1279,7 @@
 
           <div class="field-group">
             <label class="field-label" for="candCms">CMS ID *</label>
-            <input type="text" id="candCms" placeholder="e.g. KCG1234 / HYB1045" style="text-transform:uppercase;">
+            <input type="text" id="candCms" placeholder="e.g. KCG1234 / HYB1045" style="text-transform:uppercase;" oninput="scheduleHomeHistoryLookup()" onblur="checkHomeTraineeHistoryNow()">
           </div>
 
           <div class="field-group">
@@ -1199,11 +1342,21 @@
 
         <div id="startErr" class="err-msg"></div>
         <button id="startExamBtn" type="button" class="btn" onclick="handleCandidateLogin()">Login &amp; Enter 17-Set Exam Hall (3 Hr • 20 Min/Set)</button>
+
+        <!-- PREVIOUSLY ATTEMPTED TESTS FOR THIS CMS ID (AUTO-SYNCED FROM SERVER) -->
+        <div id="homeTraineeHistoryBox" class="prev-attempts-box hidden">
+          <div class="pa-hdr">
+            <span id="homeHistHeading">✅ Your Previously Attempted Tests</span>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="checkHomeTraineeHistoryNow(true)">🔄 Sync</button>
+          </div>
+          <div id="homeHistList"></div>
+        </div>
       </div>
 
       <!-- ==================== MODE A: 17-SET MASTER EXAM SCREEN ==================== -->
       <div id="setExamScreen" class="hidden">
         <div id="setNavCard" class="card">
+          <div id="setRestoredStrip" class="restored-strip hidden"></div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12.5px; font-weight:600; flex-wrap:wrap; gap:6px;">
             <span id="setDispCand"></span>
             <span style="color:#475569;">White = Not Started | Yellow = Live | Green = Submitted</span>
@@ -1331,6 +1484,11 @@
             </table>
           </div>
         </div>
+
+        <div id="ovPastSchedCard" class="card hidden">
+          <h3 style="margin:0 0 8px; font-size:15.5px;">📋 My Previously Attempted Scheduled Tests</h3>
+          <div id="ovPastSchedList"></div>
+        </div>
       </div>
 
       <!-- ==================== SCHEDULED EXAM WAITING ROOM ==================== -->
@@ -1379,6 +1537,7 @@
       <!-- SCHEDULED RANDOM EXAM RESULT SCREEN -->
       <div id="schedResultScreen" class="hidden">
         <div class="card">
+          <div id="schedAlreadyAttemptedBanner" class="restored-strip hidden"></div>
           <h2 id="resTitle" style="margin-top:0; font-size:18.5px;">Exam Result &amp; Scorecard</h2>
           <p id="resMeta" style="font-weight:600; color:#1e293b; font-size:13.5px; margin:4px 0 8px;"></p>
           <div id="syncBadgeBox"></div>
@@ -1426,18 +1585,19 @@
       <div id="adminScreen" class="hidden">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <h2 style="margin:0; font-size:19px;">Admin Panel — Exam Controller</h2>
+            <h2 id="panelRoleHeading" style="margin:0; font-size:18.5px;">Admin Panel — Exam Controller</h2>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
               <button type="button" class="abtn" onclick="goToHomePage()">🏠 Home</button>
-              <button type="button" class="abtn slate" onclick="exitAdminPanel()">← Back</button>
+              <button type="button" class="abtn slate" onclick="exitAdminPanel()">🚪 Logout</button>
             </div>
           </div>
 
           <div id="adminCloudBanner" class="admin-banner local"></div>
 
-          <div class="admin-tabs">
+          <div id="adminTabsBar" class="admin-tabs">
             <button type="button" id="tabCreateBtn" class="atab-btn active" onclick="switchAdminTab('create')">➕ Create Exam Link</button>
             <button type="button" id="tabResultsBtn" class="atab-btn" onclick="switchAdminTab('results')">📂 Test-Wise Data &amp; CSV</button>
+            <button type="button" id="tabSecurityBtn" class="atab-btn" onclick="switchAdminTab('security')">👥 Instructors &amp; Security</button>
           </div>
 
           <!-- ADMIN TAB 1: CREATE SCHEDULED EXAM LINK -->
@@ -1667,24 +1827,185 @@
               </div>
             </div>
           </div>
+     
+
+          <!-- ADMIN TAB 3: INSTRUCTORS MANAGEMENT & ADMIN SECURITY (ADMIN ONLY) -->
+          <div id="adminSecurityTab" class="hidden">
+            <div class="info-strip" style="margin-bottom:12px;">
+              <strong>🔐 Server-Side Hashed Security:</strong> All Admin, Master, and Instructor passwords are stored on the Firebase server as salted 2000-round SHA-256 cryptographic hashes (never in plaintext).
+            </div>
+
+            <!-- ADD NEW INSTRUCTOR -->
+            <div class="sec-subcard">
+              <h3>👨‍🏫 Add New Instructor</h3>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="newInstName">Instructor Full Name *</label>
+                  <input type="text" id="newInstName" placeholder="e.g. Ramesh Kumar">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="newInstId">Instructor Login ID *</label>
+                  <input type="text" id="newInstId" placeholder="e.g. INST01" style="text-transform:uppercase;">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="newInstDesig">Designation / Subject (Optional)</label>
+                  <input type="text" id="newInstDesig" placeholder="e.g. CLI / Technical Instructor">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="newInstPwd">Set Login Password *</label>
+                  <div class="pwd-wrap" style="margin-bottom:0;">
+                    <input type="password" id="newInstPwd" class="pin-input" style="padding:10px 56px 10px 12px; font-size:14.5px; letter-spacing:0.3px;" placeholder="Min 4 characters" autocomplete="new-password">
+                    <button type="button" class="pwd-toggle" onclick="toggleInputPwd('newInstPwd', this)">Show</button>
+                  </div>
+                </div>
+              </div>
+              <div id="addInstErr" class="err-msg"></div>
+              <div id="addInstOk" class="toast-ok" style="text-align:left;"></div>
+              <button type="button" class="btn btn-green" style="margin-top:10px;" onclick="addNewInstructor()">➕ Add Instructor &amp; Save to Server</button>
+            </div>
+
+            <!-- REGISTERED INSTRUCTORS LIST -->
+            <div class="sec-subcard">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <h3 style="margin:0;">📋 Registered Instructors (<span id="instTotalCount">0</span>)</h3>
+                <button type="button" class="abtn" style="padding:6px 11px; font-size:12px;" onclick="refreshAdminAll()">🔄 Refresh List</button>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-bottom:8px;">
+                Each Instructor can create scheduled exams and view/export <strong>only their own</strong> created tests. Admin can reset any Instructor's password directly without needing any old password.
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="sec-tbl">
+                  <thead>
+                    <tr><th>Instructor &amp; ID</th><th>Status</th><th>Tests</th><th>Admin Actions</th></tr>
+                  </thead>
+                  <tbody id="instructorsTableBody">
+                    <tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px;">No instructors added yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- CHANGE ADMIN PASSWORD (MASTER PASSWORD REQUIRED) -->
+            <div class="sec-subcard" style="border-color:#93c5fd; background:#eff6ff;">
+              <h3 style="color:#1e3a8a;">🔑 Change Admin Password (Master Password Required)</h3>
+              <div style="font-size:12.5px; color:#334155; margin-bottom:10px;">
+                To change the Admin password on the server, verify using the <strong>Master Password</strong>. Once updated, the new password applies immediately across all devices.
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="chgMasterPwd">Master Password *</label>
+                  <div class="pwd-wrap" style="margin-bottom:0;">
+                    <input type="password" id="chgMasterPwd" class="pin-input" style="padding:10px 56px 10px 12px; font-size:14.5px; letter-spacing:0.3px;" placeholder="Enter Master Password" autocomplete="off">
+                    <button type="button" class="pwd-toggle" onclick="toggleInputPwd('chgMasterPwd', this)">Show</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="chgNewAdminPwd">New Admin Password *</label>
+                  <div class="pwd-wrap" style="margin-bottom:0;">
+                    <input type="password" id="chgNewAdminPwd" class="pin-input" style="padding:10px 56px 10px 12px; font-size:14.5px; letter-spacing:0.3px;" placeholder="Min 6 characters" autocomplete="new-password">
+                    <button type="button" class="pwd-toggle" onclick="toggleInputPwd('chgNewAdminPwd', this)">Show</button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="chgConfirmAdminPwd">Confirm New Admin Password *</label>
+                  <div class="pwd-wrap" style="margin-bottom:0;">
+                    <input type="password" id="chgConfirmAdminPwd" class="pin-input" style="padding:10px 56px 10px 12px; font-size:14.5px; letter-spacing:0.3px;" placeholder="Re-enter New Password" autocomplete="new-password">
+                    <button type="button" class="pwd-toggle" onclick="toggleInputPwd('chgConfirmAdminPwd', this)">Show</button>
+                  </div>
+                </div>
+              </div>
+              <div id="chgAdminErr" class="err-msg"></div>
+              <div id="chgAdminOk" class="toast-ok" style="text-align:left;"></div>
+              <button type="button" class="btn" style="margin-top:10px;" onclick="changeAdminPasswordInPanel()">🔐 Update Admin Password on Server</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ADMIN PASSWORD MODAL -->
+  <!-- ADMIN & INSTRUCTOR LOGIN MODAL -->
   <div id="adminPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <h3 class="modal-title">Admin Controller Login</h3>
-      <p class="modal-msg" style="margin-bottom:10px;">Enter Admin Password to create scheduled exam links and view all candidates' records.</p>
-      <div class="pwd-wrap">
-        <input type="password" id="adminPinInput" class="pin-input" placeholder="Enter Admin Password" maxlength="30" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAdminPin()">
-        <button type="button" id="pwdToggleBtn" class="pwd-toggle" onclick="toggleAdminPwd()">Show</button>
+      <h3 class="modal-title">Controller Login</h3>
+
+      <div class="login-role-tabs" id="loginRoleTabs">
+        <button type="button" id="lrBtn_admin" class="lr-btn active" onclick="switchLoginRoleTab('admin')">👑 Admin Login</button>
+        <button type="button" id="lrBtn_instructor" class="lr-btn" onclick="switchLoginRoleTab('instructor')">👨‍🏫 Instructor Login</button>
       </div>
-      <div id="adminPinErr" class="err-msg" style="margin-top:0; margin-bottom:10px; text-align:center;"></div>
+
+      <!-- ADMIN LOGIN FORM -->
+      <div id="loginFormAdmin">
+        <p class="modal-msg" style="margin-bottom:10px;">Enter Admin Password (verified securely against server hash) to manage exams, results, and instructors.</p>
+        <div class="pwd-wrap">
+          <input type="password" id="adminPinInput" class="pin-input" placeholder="Enter Admin Password" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAdminPin()">
+          <button type="button" id="pwdToggleBtn" class="pwd-toggle" onclick="toggleInputPwd('adminPinInput', this)">Show</button>
+        </div>
+        <div id="adminPinErr" class="err-msg" style="margin-top:0; margin-bottom:6px; text-align:center;"></div>
+        <div id="adminPinOk" class="toast-ok" style="margin-top:0; margin-bottom:8px;"></div>
+        <div class="modal-btns">
+          <button type="button" class="modal-btn cancel" onclick="closeAdminPinModal()">Cancel</button>
+          <button type="button" id="admUnlockBtn" class="modal-btn confirm-blue" onclick="verifyAdminPin()">Unlock Admin</button>
+        </div>
+        <div style="text-align:center;">
+          <button type="button" class="link-action-btn" onclick="openMasterResetView()">🔑 Change / Forgot Admin Password (Master Password)</button>
+        </div>
+      </div>
+
+      <!-- MASTER PASSWORD RESET VIEW (FOR ADMIN PASSWORD) -->
+      <div id="loginFormMasterReset" class="hidden">
+        <p class="modal-msg" style="margin-bottom:10px;">Enter <strong>Master Password</strong> to set a new Admin Password on the server.</p>
+        <div class="pwd-wrap" style="margin-bottom:8px;">
+          <input type="password" id="mrMasterInput" class="pin-input" placeholder="Enter Master Password" maxlength="40" autocomplete="off">
+          <button type="button" class="pwd-toggle" onclick="toggleInputPwd('mrMasterInput', this)">Show</button>
+        </div>
+        <div class="pwd-wrap" style="margin-bottom:8px;">
+          <input type="password" id="mrNewAdminInput" class="pin-input" placeholder="New Admin Password (min 6 chars)" maxlength="40" autocomplete="new-password">
+          <button type="button" class="pwd-toggle" onclick="toggleInputPwd('mrNewAdminInput', this)">Show</button>
+        </div>
+        <div class="pwd-wrap" style="margin-bottom:8px;">
+          <input type="password" id="mrConfirmAdminInput" class="pin-input" placeholder="Confirm New Admin Password" maxlength="40" autocomplete="new-password" onkeydown="if(event.key==='Enter') resetAdminPwdViaMasterModal()">
+          <button type="button" class="pwd-toggle" onclick="toggleInputPwd('mrConfirmAdminInput', this)">Show</button>
+        </div>
+        <div id="mrResetErr" class="err-msg" style="margin-top:0; margin-bottom:8px; text-align:center;"></div>
+        <div class="modal-btns">
+          <button type="button" class="modal-btn cancel" onclick="switchLoginRoleTab('admin')">← Back</button>
+          <button type="button" id="mrSaveBtn" class="modal-btn confirm-green" onclick="resetAdminPwdViaMasterModal()">Save New Password</button>
+        </div>
+      </div>
+
+      <!-- INSTRUCTOR LOGIN FORM -->
+      <div id="loginFormInstructor" class="hidden">
+        <p class="modal-msg" style="margin-bottom:10px;">Login with your Instructor ID &amp; Password to create exams and view your own test results.</p>
+        <div style="margin-bottom:9px;">
+          <input type="text" id="instLoginIdInput" class="pin-input" style="padding:11px 13px; text-transform:uppercase;" placeholder="Instructor ID (e.g. INST01)" maxlength="30" autocomplete="username">
+        </div>
+        <div class="pwd-wrap">
+          <input type="password" id="instLoginPwdInput" class="pin-input" placeholder="Instructor Password" maxlength="40" autocomplete="current-password" onkeydown="if(event.key==='Enter') verifyInstructorLogin()">
+          <button type="button" class="pwd-toggle" onclick="toggleInputPwd('instLoginPwdInput', this)">Show</button>
+        </div>
+        <div id="instLoginErr" class="err-msg" style="margin-top:0; margin-bottom:10px; text-align:center;"></div>
+        <div class="modal-btns">
+          <button type="button" class="modal-btn cancel" onclick="closeAdminPinModal()">Cancel</button>
+          <button type="button" id="instUnlockBtn" class="modal-btn confirm-blue" onclick="verifyInstructorLogin()">Login Instructor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DIRECT RESET INSTRUCTOR PASSWORD MODAL (NO OLD PASSWORD NEEDED) -->
+  <div id="instResetPwdModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="irpTitle" class="modal-title">Reset Instructor Password</h3>
+      <p id="irpSub" class="modal-msg" style="margin-bottom:10px;">Set a new password directly for this instructor (no previous password required).</p>
+      <div class="pwd-wrap" style="margin-bottom:8px;">
+        <input type="password" id="irpNewPwd" class="pin-input" placeholder="Enter New Password (min 4 chars)" maxlength="40" autocomplete="new-password" onkeydown="if(event.key==='Enter') submitInstructorPwdReset()">
+        <button type="button" class="pwd-toggle" onclick="toggleInputPwd('irpNewPwd', this)">Show</button>
+      </div>
+      <div id="irpErr" class="err-msg" style="margin-top:0; margin-bottom:10px; text-align:center;"></div>
       <div class="modal-btns">
-        <button type="button" class="modal-btn cancel" onclick="closeAdminPinModal()">Cancel</button>
-        <button type="button" class="modal-btn confirm-blue" onclick="verifyAdminPin()">Unlock Admin</button>
+        <button type="button" class="modal-btn cancel" onclick="closeInstResetPwdModal()">Cancel</button>
+        <button type="button" id="irpSaveBtn" class="modal-btn confirm-green" onclick="submitInstructorPwdReset()">Reset Password</button>
       </div>
     </div>
   </div>
@@ -1714,7 +2035,7 @@
 
   <footer class="site-footer">
     Developed by <a href="https://www.instagram.com/deepakyadav.alp" target="_blank" rel="noopener noreferrer">Deepak Yadav</a>
-    <button type="button" class="admin-trigger" onclick="openAdminPinModal()">🔒 Admin</button>
+    <button type="button" class="admin-trigger" onclick="openAdminPinModal()">🔒 Admin / Instructor</button>
   </footer>
 
   <script>
@@ -1722,8 +2043,17 @@
     // CONFIGURATION
     // =========================================================================
     const FIREBASE_DB_URL = "https://rrb-alp-cbt-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const ADMIN_PIN = "AIM@1226";
     const DEFAULT_HOSTED_URL = "https://erdeepakkyadav.github.io/RRB-TRAINING-Bits/";
+    const LOCAL_AUTH_ADMIN_KEY = "rrb_alp_2026_auth_admin_v1";
+    const LOCAL_AUTH_INST_KEY = "rrb_alp_2026_auth_inst_v1";
+
+    // Salted 2000-round SHA-256 bootstrap hashes (zero plaintext passwords in source code!)
+    const BOOTSTRAP_AUTH_CONFIG = {
+      adminSalt: "RRB_ALP_ADM_2026_S1",
+      adminHash: "c80b35da85e39443b0bba1a53895339532a35ee66e20c00ebb590bb2f2e2d2a9",
+      masterSalt: "RRB_ALP_MST_2026_S1",
+      masterHash: "ede7bf211900266b7fdac7f25c40114daf9bf48542fcaecd44ddb7f1187779c3"
+    };
 
     const SET_DURATION_SEC = 20 * 60; // 20 Minutes per set in 17-Set mode
     const SETWISE_STORE_KEY = "rrb_alp_2026_setwise_sessions_v6";
@@ -1865,8 +2195,10 @@
       clearInterval(swTicker);
       clearInterval(schedTicker);
       clearInterval(waitingTicker);
+      currentAuthUser = null;
       closeModal();
       closeAdminPinModal();
+      closeInstResetPwdModal();
       closeCandDetailModal();
 
       ["setExamScreen", "overallScreen", "waitingScreen", "schedExamScreen", "schedResultScreen", "adminScreen"].forEach(id => {
@@ -1883,6 +2215,7 @@
       } else {
         loadHomeScheduledExams(true);
       }
+      checkHomeTraineeHistoryNow(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1960,6 +2293,8 @@
     let swUserAnswers = {};   // globalIdx -> optIdx
     let swMarkedSet = {};     // globalIdx -> true
     let setStates = [];       // per-set { started, submitted, remainingSec }
+    let swLegacyBreakdown = {}; // setId -> { c, w, s, t, sec } for sets recovered from older cloud/v5 records
+    let swUpdatedTs = 0;
     let swTicker = null;
     let lastSetWaText = "";
     let lastOverallWaText = "";
@@ -1978,11 +2313,24 @@
     let schedMarkedSet = {};
     let schedSubmitted = false;
     let schedAutoSubmitted = false;
+    let schedCloudSummary = null; // Fallback scorecard when restored from legacy cloud record without userAnswers
+    let schedRestoredFromServer = false;
     let schedTicker = null;
+
+    // Trainee's attempted tests map (examFolderKey -> submissionRecord)
+    const LOCAL_TRAINEE_HIST_KEY = "rrb_alp_2026_trainee_hist_v1";
+    let traineeAttemptedByExam = {};
+    let traineeHistoryCmsKey = "";
+    let homeHistDebounce = null;
     let waitingTicker = null;
     let lastSchedWaText = "";
 
-    // ==================== ADMIN STATE ====================
+    // ==================== AUTH & ADMIN/INSTRUCTOR STATE ====================
+    let currentAuthUser = null; // { role: "admin"|"instructor", id: "ADMIN"|instId, name: "Admin"|instName, desig: "" }
+    let adminInstructorsList = []; // Loaded from server for Admin tab
+    let pendingResetInstId = null;
+    let authStoragePrefix = "auth"; // Auto-switches to "exams/__SYS_AUTH" if /auth rules are restricted
+
     let adminPrevView = "start";
     let adminSubmissions = [];
     let adminByTest = {};          // examFolderKey -> Array of trainee records
@@ -2278,6 +2626,288 @@
       } catch (e) {}
     }
 
+    function scheduleHomeHistoryLookup() {
+      clearTimeout(homeHistDebounce);
+      homeHistDebounce = setTimeout(() => checkHomeTraineeHistoryNow(false), 650);
+    }
+
+    async function checkHomeTraineeHistoryNow(forceCloud) {
+      const cmsRaw = (document.getElementById("candCms")?.value || "").trim().toUpperCase();
+      const box = document.getElementById("homeTraineeHistoryBox");
+      if (!cmsRaw || cmsRaw.length < 3) {
+        traineeAttemptedByExam = {};
+        traineeHistoryCmsKey = "";
+        if (box) box.classList.add("hidden");
+        homeSchedRenderedSig = "";
+        renderHomeScheduledExams();
+        return;
+      }
+      const cmsKey = sanitizeKey(cmsRaw);
+      if (!forceCloud && traineeHistoryCmsKey === cmsKey && Object.keys(traineeAttemptedByExam).length > 0) {
+        renderHomeTraineeHistory();
+        return;
+      }
+      await fetchTraineeHistoryFromCloud(cmsRaw);
+      renderHomeTraineeHistory();
+      homeSchedRenderedSig = "";
+      renderHomeScheduledExams();
+    }
+
+    async function fetchTraineeHistoryFromCloud(cmsId) {
+      const cmsKey = sanitizeKey(cmsId);
+      if (!cmsKey || cmsKey === "UNKNOWN") return {};
+      const found = {};
+
+      const mergeRec = (fk, rec) => {
+        if (!rec || typeof rec !== "object") return;
+        const k = sanitizeKey(fk);
+        const prev = found[k];
+        const prevTs = prev ? (prev.submittedTs || prev.updatedTs || 0) : -1;
+        const curTs = rec.submittedTs || rec.updatedTs || 0;
+        if (!prev || curTs > prevTs || (!prev.userAnswers && rec.userAnswers) || (!prev.swUserAnswers && rec.swUserAnswers)) {
+          found[k] = { ...rec, examFolder: k };
+        }
+      };
+
+      // 1. Check cached trainee history & local submissions
+      try {
+        const cached = JSON.parse(localStorage.getItem(LOCAL_TRAINEE_HIST_KEY) || "{}");
+        if (cached[cmsKey] && typeof cached[cmsKey] === "object") {
+          Object.entries(cached[cmsKey]).forEach(([fk, rec]) => mergeRec(fk, rec));
+        }
+      } catch (e) {}
+
+      try {
+        const localSubs = parseSubmissionsIntoTestMap(JSON.parse(localStorage.getItem(LOCAL_SUBS_KEY) || "{}"));
+        Object.entries(localSubs.byTest).forEach(([fk, list]) => {
+          const hit = list.find(r => sanitizeKey(r.cmsId || r.cmsKey) === cmsKey);
+          if (hit) mergeRec(fk, hit);
+        });
+      } catch (e) {}
+
+      // Also check local scheduled sessions (v6 & legacy v5)
+      ["rrb_alp_2026_sched_sessions_v6", "rrb_alp_2026_sched_sessions_v5"].forEach(sKey => {
+        try {
+          const all = JSON.parse(localStorage.getItem(sKey) || "{}");
+          Object.values(all).forEach(sess => {
+            if (!sess || !sess.submitted || !sess.candidate) return;
+            if (sanitizeKey(sess.candidate.cmsId) !== cmsKey) return;
+            const fk = sanitizeKey(sess.examId || "EXAM");
+            const qs = Array.isArray(sess.qIndices) ? sess.qIndices : [];
+            let c = 0, w = 0, sk = 0;
+            qs.forEach((gIdx, lIdx) => {
+              const ch = (sess.userAnswers || {})[lIdx];
+              if (ch === undefined || ch === null) sk++;
+              else if (QUESTIONS[gIdx] && Number(ch) === QUESTIONS[gIdx].ans) c++;
+              else w++;
+            });
+            const tot = qs.length || 0;
+            if (tot > 0) {
+              mergeRec(fk, {
+                examId: sess.examId,
+                examTitle: sess.examTitle || sess.examId,
+                name: sess.candidate.name,
+                cmsId: sess.candidate.cmsId,
+                division: sess.candidate.division,
+                designation: sess.candidate.designation,
+                email: sess.candidate.email,
+                course: sess.candidate.course,
+                correct: c,
+                wrong: w,
+                skipped: sk,
+                totalQ: tot,
+                pct: Number(((c / tot) * 100).toFixed(1)),
+                qIndices: qs,
+                userAnswers: sess.userAnswers || {},
+                markedSet: sess.markedSet || {},
+                autoSubmitted: !!sess.autoSubmitted,
+                submittedTs: sess.submitTs || sess.loginTs || 1,
+                submittedAt: sess.submitTs ? formatDateTime(sess.submitTs) : ""
+              });
+            }
+          });
+        } catch (e) {}
+      });
+
+      // 2. Fetch authoritative records from Firebase server (/submissions.json)
+      const base = getCleanDbUrl();
+      if (base) {
+        try {
+          const resp = await fetch(`${base}/submissions.json?t=${Date.now()}`);
+          if (resp.ok) {
+            const raw = await resp.json();
+            const parsed = parseSubmissionsIntoTestMap(raw);
+            Object.entries(parsed.byTest).forEach(([fk, list]) => {
+              const hit = list.find(r => sanitizeKey(r.cmsId || r.cmsKey) === cmsKey);
+              if (hit) mergeRec(fk, hit);
+            });
+          }
+        } catch (e) {}
+      }
+
+      traineeAttemptedByExam = found;
+      traineeHistoryCmsKey = cmsKey;
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(LOCAL_TRAINEE_HIST_KEY) || "{}");
+        cached[cmsKey] = found;
+        localStorage.setItem(LOCAL_TRAINEE_HIST_KEY, JSON.stringify(cached));
+      } catch (e) {}
+
+      return found;
+    }
+
+    async function fetchSingleExamRecordFromCloud(examId, cmsId) {
+      const fk = sanitizeKey(examId);
+      const ck = sanitizeKey(cmsId);
+      const base = getCleanDbUrl();
+      if (!base) return null;
+      // 1. Primary test-wise path: /submissions/{examFolder}/{cmsKey}.json
+      try {
+        const resp = await fetch(`${base}/submissions/${encodeURIComponent(fk)}/${encodeURIComponent(ck)}.json?t=${Date.now()}`);
+        if (resp.ok) {
+          const d = await resp.json();
+          if (d && (d.cmsId || d.name || d.setBreakdown || d.setStates || d.totalQ !== undefined)) return d;
+        }
+      } catch (e) {}
+      // 2. Legacy flat path fallback: /submissions/{examFolder}__{cmsKey}.json
+      try {
+        const legacyKey = `${fk}__${ck}`;
+        const resp2 = await fetch(`${base}/submissions/${encodeURIComponent(legacyKey)}.json?t=${Date.now()}`);
+        if (resp2.ok) {
+          const d2 = await resp2.json();
+          if (d2 && (d2.cmsId || d2.name || d2.setBreakdown || d2.setStates || d2.totalQ !== undefined)) return d2;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function renderHomeTraineeHistory() {
+      const box = document.getElementById("homeTraineeHistoryBox");
+      const listEl = document.getElementById("homeHistList");
+      const hdrEl = document.getElementById("homeHistHeading");
+      if (!box || !listEl) return;
+
+      const entries = Object.values(traineeAttemptedByExam);
+      if (entries.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const cmsDisp = (document.getElementById("candCms")?.value || traineeHistoryCmsKey || "").trim().toUpperCase();
+      if (hdrEl) hdrEl.textContent = `✅ Previous Attempts Found for ${cmsDisp} (Server Synced)`;
+
+      // Separate 17-Set Master record and Scheduled Exam records
+      const masterRec = traineeAttemptedByExam["SETWISE_MASTER"];
+      const schedRecs = entries
+        .filter(r => sanitizeKey(r.examFolder || r.examId) !== "SETWISE_MASTER")
+        .sort((a, b) => (b.submittedTs || 0) - (a.submittedTs || 0));
+
+      let rowsHtml = "";
+      if (masterRec && ((masterRec.setsSubmitted || 0) > 0 || (masterRec.setBreakdown && Object.keys(masterRec.setBreakdown).length > 0))) {
+        const sCnt = masterRec.setsSubmitted || Object.keys(masterRec.setBreakdown || {}).length;
+        rowsHtml += `
+          <div class="pa-row">
+            <div>
+              <div class="pa-title">🚆 17-Set Master CBT <span class="attempt-pill-done">✓ ${sCnt}/17 Sets Attempted</span></div>
+              <div class="pa-sub">Total Score: <b>${masterRec.correct || 0} / ${masterRec.totalQ || QUESTIONS.length}</b> (${masterRec.pct || 0}%)${masterRec.submittedAt ? ` • Last saved: ${escapeHtml(masterRec.submittedAt)}` : ""}</div>
+            </div>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="handleCandidateLogin()">Resume / View Sets →</button>
+          </div>`;
+      }
+
+      schedRecs.forEach(r => {
+        const fk = sanitizeKey(r.examFolder || r.examId);
+        const safeFk = escapeHtml(fk).replace(/'/g, "");
+        const title = r.examTitle || r.examId || fk;
+        const metaLine = [
+          r.batchName ? `Batch: ${escapeHtml(r.batchName)}` : "",
+          r.testNo ? `Test: ${escapeHtml(r.testNo)}` : "",
+          r.submittedAt ? escapeHtml(r.submittedAt) : (r.examDate ? escapeHtml(r.examDate) : "")
+        ].filter(Boolean).join(" • ");
+        rowsHtml += `
+          <div class="pa-row">
+            <div>
+              <div class="pa-title">📝 ${escapeHtml(title)} <span class="attempt-pill-done">✓ Attempted</span></div>
+              <div class="pa-sub">Score: <b>${r.correct || 0} / ${r.totalQ || 0} (${r.pct || 0}%)</b>${metaLine ? ` • ${metaLine}` : ""}</div>
+            </div>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="viewPastScheduledScorecard('${safeFk}')">View Scorecard →</button>
+          </div>`;
+      });
+
+      if (!rowsHtml) {
+        box.classList.add("hidden");
+        return;
+      }
+      listEl.innerHTML = rowsHtml;
+      box.classList.remove("hidden");
+    }
+
+    function renderOverallPastScheduledCard() {
+      const card = document.getElementById("ovPastSchedCard");
+      const listEl = document.getElementById("ovPastSchedList");
+      if (!card || !listEl) return;
+      const schedRecs = Object.values(traineeAttemptedByExam)
+        .filter(r => sanitizeKey(r.examFolder || r.examId) !== "SETWISE_MASTER")
+        .sort((a, b) => (b.submittedTs || 0) - (a.submittedTs || 0));
+      if (schedRecs.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      listEl.innerHTML = schedRecs.map(r => {
+        const fk = sanitizeKey(r.examFolder || r.examId);
+        const safeFk = escapeHtml(fk).replace(/'/g, "");
+        const title = r.examTitle || r.examId || fk;
+        return `
+          <div class="pa-row">
+            <div>
+              <div class="pa-title">📝 ${escapeHtml(title)} <span class="attempt-pill-done">✓ Attempted</span></div>
+              <div class="pa-sub">Score: <b>${r.correct || 0} / ${r.totalQ || 0} (${r.pct || 0}%)</b> • Time: ${formatSmartTime(r.timeUsedSec || 0)}${r.submittedAt ? ` • ${escapeHtml(r.submittedAt)}` : ""}</div>
+            </div>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="viewPastScheduledScorecard('${safeFk}')">View Scorecard →</button>
+          </div>`;
+      }).join("");
+      card.classList.remove("hidden");
+    }
+
+    function viewPastScheduledScorecard(folderKey) {
+      const rec = traineeAttemptedByExam[sanitizeKey(folderKey)];
+      if (!rec) return;
+      candidate = {
+        name: rec.name || (document.getElementById("candName")?.value || "").trim() || "Trainee",
+        cmsId: rec.cmsId || (document.getElementById("candCms")?.value || "").trim().toUpperCase(),
+        division: rec.division || (document.getElementById("candDiv")?.value || "").trim().toUpperCase(),
+        designation: rec.designation || (document.getElementById("candDesig")?.value || ""),
+        email: rec.email || (document.getElementById("candEmail")?.value || "").trim().toLowerCase(),
+        course: rec.course || (document.getElementById("candCourse")?.value || "")
+      };
+      activeExamId = rec.examId || folderKey;
+      activeExamTitle = rec.examTitle || rec.examId || folderKey;
+      activeQIndices = Array.isArray(rec.qIndices) ? rec.qIndices : [];
+      schedUserAnswers = rec.userAnswers || {};
+      schedMarkedSet = rec.markedSet || {};
+      schedSubmitted = true;
+      schedAutoSubmitted = !!rec.autoSubmitted;
+      schedRestoredFromServer = true;
+      schedCloudSummary = {
+        correct: Number(rec.correct || 0),
+        wrong: Number(rec.wrong || 0),
+        skipped: Number(rec.skipped || 0),
+        total: Number(rec.totalQ || activeQIndices.length || 0),
+        pct: rec.pct !== undefined ? Number(rec.pct).toFixed(1) : "0.0",
+        timeUsedSec: Number(rec.timeUsedSec || 0),
+        submittedAt: rec.submittedAt || ""
+      };
+      clearInterval(swTicker);
+      clearInterval(schedTicker);
+      clearInterval(waitingTicker);
+      document.getElementById("setStickyBar").classList.add("hidden");
+      document.getElementById("setExamScreen").classList.add("hidden");
+      document.getElementById("overallScreen").classList.add("hidden");
+      lastSyncState = "synced";
+      showSchedResultScreen();
+    }
+
     function updateSetWiseStartBtn() {
       if (scheduledExam) return;
       const hrs = parseInt(document.getElementById("setOverallHours").value, 10) || 3;
@@ -2386,10 +3016,11 @@
 
       board.classList.remove("hidden");
 
-      // Structural signature: rebuild DOM only when active exams or live/upcoming status changes
+      // Structural signature: rebuild DOM only when active exams, status, or trainee attempted flag changes
       const sig = active.map(ex => {
         const st = (now >= ex.s) ? "L" : "U";
-        return `${ex.id}:${st}:${ex.s}:${ex.e}:${ex.t}`;
+        const att = traineeAttemptedByExam[sanitizeKey(ex.id)] ? "A" : "N";
+        return `${ex.id}:${st}:${att}:${ex.s}:${ex.e}:${ex.t}`;
       }).join("|");
 
       if (sig !== homeSchedRenderedSig) {
@@ -2398,6 +3029,7 @@
           const isLive = (now >= ex.s && now < ex.e);
           const safeId = escapeHtml(ex.id).replace(/'/g, "");
           const domKey = sanitizeKey(ex.id);
+          const attRec = traineeAttemptedByExam[domKey];
           const bn = ex.batchName || ex.bn || "";
           const tn = ex.testNo || ex.tn || "";
           const remSec = Math.max(0, Math.ceil(((isLive ? ex.e : ex.s) - now) / 1000));
@@ -2410,21 +3042,27 @@
             `<span>📅 ${formatDateOnly(ex.s)} • ${formatTimeOnly(ex.s)} – ${formatTimeOnly(ex.e)}</span>`
           ].filter(Boolean).join("");
 
+          const statusBadges = attRec
+            ? `<span class="attempt-pill-done">✓ Attempted (${attRec.correct || 0}/${attRec.totalQ || ex.n})</span>`
+            : `<span class="hsb-status-pill ${isLive ? "live" : "upcoming"}">${isLive ? "🟢 LIVE NOW" : "⏳ UPCOMING"}</span>`;
+
+          const actionBtn = attRec
+            ? `<button type="button" class="hsb-open-btn" onclick="viewPastScheduledScorecard('${domKey}')">📋 View Scorecard →</button>`
+            : `<button type="button" class="hsb-open-btn" onclick="openScheduledExamFromHome('${safeId}')">${isLive ? "🚀 Join Live Exam →" : "⏳ Enter Waiting Room →"}</button>`;
+
           return `
-            <div class="hsb-item ${isLive ? "is-live" : ""}">
+            <div class="hsb-item ${isLive || attRec ? "is-live" : ""}">
               <div class="hsb-item-top">
                 <div class="hsb-item-name">${escapeHtml(ex.t || "Scheduled CBT Exam")}</div>
-                <span class="hsb-status-pill ${isLive ? "live" : "upcoming"}">${isLive ? "🟢 LIVE NOW" : "⏳ UPCOMING"}</span>
+                ${statusBadges}
               </div>
               <div class="hsb-meta-row">${metaParts}</div>
-              <div class="hsb-cd-bar ${isUrgent ? "urgent" : ""}" id="hsc_bar_${domKey}">
+              <div class="hsb-cd-bar ${isUrgent && !attRec ? "urgent" : ""}" id="hsc_bar_${domKey}">
                 <div>
                   <div class="hsb-cd-lbl">${isLive ? "Exam Ends In (Auto-Submit)" : "Exam Starts In"}</div>
                   <div class="hsb-cd-val" id="hsc_cd_${domKey}">${formatCountdownDetailed(remSec)}</div>
                 </div>
-                <button type="button" class="hsb-open-btn" onclick="openScheduledExamFromHome('${safeId}')">
-                  ${isLive ? "🚀 Join Live Exam →" : "⏳ Enter Waiting Room →"}
-                </button>
+                ${actionBtn}
               </div>
             </div>
           `;
@@ -2568,6 +3206,7 @@
       } else {
         loadHomeScheduledExams(true);
       }
+      checkHomeTraineeHistoryNow(false);
     }
 
     // ==================== CANDIDATE REGISTRATION VALIDATION ====================
@@ -2614,6 +3253,7 @@
 
     function saveSetWiseState() {
       if (!candidate || !candidate.cmsId) return;
+      swUpdatedTs = Date.now();
       try {
         const all = JSON.parse(localStorage.getItem(SETWISE_STORE_KEY) || "{}");
         const k = sanitizeKey(candidate.cmsId);
@@ -2627,13 +3267,19 @@
           currentSetIdx,
           swUserAnswers,
           swMarkedSet,
-          setStates
+          setStates,
+          swLegacyBreakdown,
+          updatedTs: swUpdatedTs
         };
         localStorage.setItem(SETWISE_STORE_KEY, JSON.stringify(all));
       } catch (e) {}
     }
 
-    function startSetWiseModeAfterLogin(profile) {
+    async function startSetWiseModeAfterLogin(profile) {
+      const btn = document.getElementById("startExamBtn");
+      const prevBtnTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Loading your previous attempts from server..."; }
+
       candidate = profile;
       swSelectedHours = parseInt(document.getElementById("setOverallHours").value, 10) || 3;
       swOverallDurationSec = swSelectedHours * 60 * 60;
@@ -2643,29 +3289,171 @@
       currentSetIdx = 0;
       swUserAnswers = {};
       swMarkedSet = {};
+      swLegacyBreakdown = {};
+      swUpdatedTs = 0;
       setStates = makeFreshSetStates();
 
+      const cmsKey = sanitizeKey(profile.cmsId);
+
+      // 1. Load local v6 session (if present)
+      let localV6 = null;
       try {
-        const all = JSON.parse(localStorage.getItem(SETWISE_STORE_KEY) || "{}");
-        const saved = all[sanitizeKey(profile.cmsId)];
-        if (saved) {
-          candidate = { ...profile, ...(saved.candidate || {}), ...profile };
-          swSelectedHours = saved.swSelectedHours || swSelectedHours;
-          swOverallDurationSec = saved.swOverallDurationSec || swOverallDurationSec;
-          swOverallRemainingSec = (saved.swOverallRemainingSec !== undefined) ? saved.swOverallRemainingSec : swOverallDurationSec;
-          swExamStarted = !!saved.swExamStarted;
-          swFinalSubmitted = !!saved.swFinalSubmitted;
-          currentSetIdx = saved.currentSetIdx || 0;
-          swUserAnswers = saved.swUserAnswers || {};
-          swMarkedSet = saved.swMarkedSet || {};
-          if (Array.isArray(saved.setStates) && saved.setStates.length === SETS.length) {
-            setStates = saved.setStates;
-          }
-        }
+        const allV6 = JSON.parse(localStorage.getItem(SETWISE_STORE_KEY) || "{}");
+        localV6 = allV6[cmsKey] || null;
       } catch (e) {}
 
+      // 2. Also check legacy local v5 session (yesterday's pre-update attempts!)
+      let localV5 = null;
+      try {
+        const allV5 = JSON.parse(localStorage.getItem("rrb_alp_2026_setwise_sessions_v5") || "{}");
+        localV5 = allV5[cmsKey] || null;
+      } catch (e) {}
+
+      // 3. Fetch authoritative cloud record + all past scheduled tests from Firebase server!
+      let cloudRec = null;
+      try {
+        const [masterCloud] = await Promise.all([
+          fetchSingleExamRecordFromCloud("SETWISE_MASTER", profile.cmsId),
+          fetchTraineeHistoryFromCloud(profile.cmsId)
+        ]);
+        cloudRec = masterCloud || traineeAttemptedByExam["SETWISE_MASTER"] || null;
+      } catch (e) {}
+
+      // 4. Smart merge: prefer newest full session (cloud vs localV6), AND preserve any submitted sets from legacy cloud/v5!
+      const localTs = (localV6 && localV6.updatedTs) ? Number(localV6.updatedTs) : 0;
+      const cloudTs = (cloudRec && (cloudRec.updatedTs || cloudRec.submittedTs)) ? Number(cloudRec.updatedTs || cloudRec.submittedTs) : 0;
+      const cloudHasFull = !!(cloudRec && Array.isArray(cloudRec.setStates) && cloudRec.setStates.length === SETS.length);
+
+      let restoredCount = 0;
+      let restoredSource = "";
+
+      const applyFullSource = (src, srcLabel) => {
+        swSelectedHours = src.swSelectedHours || swSelectedHours;
+        swOverallDurationSec = src.swOverallDurationSec || (swSelectedHours * 60 * 60);
+        swOverallRemainingSec = (src.swOverallRemainingSec !== undefined) ? Number(src.swOverallRemainingSec) : swOverallDurationSec;
+        swExamStarted = !!src.swExamStarted;
+        swFinalSubmitted = !!src.swFinalSubmitted;
+        currentSetIdx = (src.currentSetIdx !== undefined && src.currentSetIdx >= 0 && src.currentSetIdx < SETS.length) ? src.currentSetIdx : 0;
+        swUserAnswers = src.swUserAnswers ? { ...src.swUserAnswers } : {};
+        swMarkedSet = src.swMarkedSet ? { ...src.swMarkedSet } : {};
+        swLegacyBreakdown = src.swLegacyBreakdown ? { ...src.swLegacyBreakdown } : {};
+        if (Array.isArray(src.setStates) && src.setStates.length === SETS.length) {
+          setStates = src.setStates.map(x => ({
+            started: !!(x && x.started),
+            submitted: !!(x && x.submitted),
+            remainingSec: (x && x.remainingSec !== undefined) ? Number(x.remainingSec) : SET_DURATION_SEC
+          }));
+        }
+        swUpdatedTs = Number(src.updatedTs || src.submittedTs || 0);
+        restoredSource = srcLabel;
+      };
+
+      if (cloudHasFull && cloudTs >= localTs) {
+        applyFullSource(cloudRec, "Server");
+        // Also merge any submitted sets from localV6 that haven't synced yet
+        if (localV6 && Array.isArray(localV6.setStates) && localV6.setStates.length === SETS.length) {
+          localV6.setStates.forEach((lst, idx) => {
+            if (lst && lst.submitted && !setStates[idx].submitted) {
+              setStates[idx] = { ...lst };
+              const s = SETS[idx];
+              for (let i = s.start; i <= s.end; i++) {
+                if (localV6.swUserAnswers && localV6.swUserAnswers[i] !== undefined) {
+                  swUserAnswers[i] = localV6.swUserAnswers[i];
+                }
+              }
+            }
+          });
+        }
+      } else if (localV6) {
+        applyFullSource(localV6, "Device");
+        // Merge any submitted sets from cloud that localV6 didn't have
+        if (cloudHasFull) {
+          cloudRec.setStates.forEach((cst, idx) => {
+            if (cst && cst.submitted && !setStates[idx].submitted) {
+              setStates[idx] = { ...cst };
+              const s = SETS[idx];
+              for (let i = s.start; i <= s.end; i++) {
+                if (cloudRec.swUserAnswers && cloudRec.swUserAnswers[i] !== undefined) {
+                  swUserAnswers[i] = cloudRec.swUserAnswers[i];
+                }
+              }
+              restoredSource = "Server & Device";
+            }
+          });
+        }
+      }
+
+      // 5. Recover yesterday's pre-v6 submitted sets from Firebase cloudRec.setBreakdown!
+      if (cloudRec && cloudRec.setBreakdown && typeof cloudRec.setBreakdown === "object") {
+        Object.entries(cloudRec.setBreakdown).forEach(([setIdStr, bd]) => {
+          const idx = SETS.findIndex(s => String(s.id) === String(setIdStr));
+          if (idx === -1 || !bd) return;
+          if (!setStates[idx].submitted) {
+            const usedSec = Number(bd.sec || 0);
+            setStates[idx] = {
+              started: true,
+              submitted: true,
+              remainingSec: Math.max(0, SET_DURATION_SEC - usedSec)
+            };
+            swLegacyBreakdown[String(setIdStr)] = {
+              c: Number(bd.c || 0),
+              w: Number(bd.w || 0),
+              s: Number(bd.s || 0),
+              t: Number(bd.t || SETS[idx].count),
+              sec: usedSec
+            };
+            swExamStarted = true;
+            if (!restoredSource) restoredSource = "Server";
+          }
+        });
+      }
+
+      // 6. Recover yesterday's local v5 submitted sets if not already covered by cloud!
+      if (localV5 && Array.isArray(localV5.setStates)) {
+        localV5.setStates.forEach((v5st, idx) => {
+          if (idx >= SETS.length || !v5st || !v5st.submitted) return;
+          if (!setStates[idx].submitted) {
+            const usedSec = v5st.started ? Math.max(0, SET_DURATION_SEC - Math.max(0, Number(v5st.remainingSec || 0))) : 0;
+            setStates[idx] = {
+              started: true,
+              submitted: true,
+              remainingSec: Math.max(0, Number(v5st.remainingSec || 0))
+            };
+            // Approximate count from v5 answers if cloud breakdown wasn't saved
+            const s = SETS[idx];
+            if (!swLegacyBreakdown[String(s.id)]) {
+              let ansCnt = 0;
+              if (localV5.swUserAnswers) {
+                for (let i = idx * 40; i < (idx + 1) * 40; i++) {
+                  if (localV5.swUserAnswers[i] !== undefined) ansCnt++;
+                }
+              }
+              swLegacyBreakdown[String(s.id)] = {
+                c: 0, w: 0, s: Math.max(0, s.count - ansCnt), t: s.count, sec: usedSec, noteOnly: true
+              };
+            }
+            swExamStarted = true;
+            if (!restoredSource) restoredSource = "Previous Session";
+          }
+        });
+      }
+
+      restoredCount = setStates.filter(st => st && st.submitted).length;
+
+      if (btn) { btn.disabled = false; btn.textContent = prevBtnTxt; }
+
+      const stripEl = document.getElementById("setRestoredStrip");
+      if (stripEl) {
+        if (restoredCount > 0) {
+          stripEl.textContent = `✅ Welcome back, ${candidate.name}! ${restoredCount} of ${SETS.length} set(s) already attempted — restored from ${restoredSource || "Server"}.`;
+          stripEl.classList.remove("hidden");
+        } else {
+          stripEl.classList.add("hidden");
+        }
+      }
+
       document.getElementById("headerSub").textContent =
-        `17 Sets (40Q/Set • 20 Min/Set) • Overall Limit: ${swSelectedHours} ${swSelectedHours === 1 ? "Hour" : "Hours"} • No Hints`;
+        `17 Sets (40Q/Set • 20 Min/Set) • Overall Limit: ${swSelectedHours} ${swSelectedHours === 1 ? "Hour" : "Hours"} • Bilingual`;
       document.getElementById("setDispCand").textContent =
         `${candidate.name} (${candidate.cmsId}) • ${candidate.division} • ${candidate.designation} • ${candidate.course}`;
 
@@ -2697,14 +3485,28 @@
 
     function computeSetStats(sIdx) {
       const s = SETS[sIdx];
-      let correct = 0, wrong = 0, skipped = 0;
+      let correct = 0, wrong = 0, skipped = 0, hasAnyAns = false;
       for (let i = s.start; i <= s.end; i++) {
         const chosen = swUserAnswers[i];
         if (chosen === undefined || chosen === null) skipped++;
-        else if (Number(chosen) === QUESTIONS[i].ans) correct++;
-        else wrong++;
+        else {
+          hasAnyAns = true;
+          if (Number(chosen) === QUESTIONS[i].ans) correct++;
+          else wrong++;
+        }
       }
-      return { correct, wrong, skipped, total: s.count };
+      const lb = swLegacyBreakdown && swLegacyBreakdown[String(s.id)];
+      if (lb && !hasAnyAns) {
+        return {
+          correct: Number(lb.c || 0),
+          wrong: Number(lb.w || 0),
+          skipped: Number(lb.s || 0),
+          total: Number(lb.t || s.count),
+          timeUsedSec: Number(lb.sec || 0),
+          isLegacySummary: true
+        };
+      }
+      return { correct, wrong, skipped, total: s.count, isLegacySummary: false };
     }
 
     function buildSetGrid() {
@@ -2732,7 +3534,7 @@
         if (st.submitted) {
           btn.classList.add("submitted");
           const res = computeSetStats(idx);
-          btn.innerHTML = `${s.name} ✓<span class="sub-meta">${res.correct}/${res.total}</span>`;
+          btn.innerHTML = `${s.name} ✓<span class="sub-meta">Attempted • ${res.correct}/${res.total}</span>`;
         } else if (st.started) {
           btn.classList.add("running");
           btn.innerHTML = `${s.name} ⏱<span class="sub-meta">${countSetAnswered(idx)}/${s.count} • ${formatMS(st.remainingSec)}</span>`;
@@ -3056,6 +3858,7 @@
             delete swUserAnswers[i];
             delete swMarkedSet[i];
           }
+          if (swLegacyBreakdown) delete swLegacyBreakdown[String(s.id)];
           setStates[sIdx] = { started: false, submitted: false, remainingSec: SET_DURATION_SEC };
           if (swFinalSubmitted) {
             swFinalSubmitted = false;
@@ -3063,6 +3866,7 @@
             startSetWiseTicker();
           }
           saveSetWiseState();
+          syncSetWiseToCloud(false);
           switchSet(sIdx, true);
         },
         true
@@ -3074,7 +3878,7 @@
       const st = setStates[currentSetIdx];
       const res = computeSetStats(currentSetIdx);
       const pct = ((res.correct / res.total) * 100).toFixed(1);
-      const timeUsed = st.started ? formatMS(SET_DURATION_SEC - Math.max(0, st.remainingSec)) : "00:00";
+      const timeUsed = res.isLegacySummary ? formatMS(res.timeUsedSec || 0) : (st.started ? formatMS(SET_DURATION_SEC - Math.max(0, st.remainingSec)) : "00:00");
 
       document.getElementById("setResHeading").textContent = `${s.name} Result & Scorecard`;
       document.getElementById("setResMeta").textContent =
@@ -3121,9 +3925,16 @@
         document.getElementById("sflt_" + t).classList.toggle("active", t === type);
       });
       const s = SETS[currentSetIdx];
+      const curRes = computeSetStats(currentSetIdx);
       const box = document.getElementById("setReviewContainer");
       box.innerHTML = "";
       const frag = document.createDocumentFragment();
+      if (curRes.isLegacySummary) {
+        const note = document.createElement("div");
+        note.className = "info-strip";
+        note.innerHTML = `<strong>📌 Attempted Earlier (Restored from Server):</strong> Your score (<b>${curRes.correct}/${curRes.total}</b>) was restored from an earlier submission before full per-question cloud syncing was enabled. All correct answers &amp; explanations are shown below for revision — or click <b>🔄 Re-attempt ${s.name}</b> to take it fresh.`;
+        frag.appendChild(note);
+      }
       let shown = 0;
 
       for (let idx = s.start; idx <= s.end; idx++) {
@@ -3186,7 +3997,7 @@
           totalCorrect += res.correct;
           totalWrong += res.wrong;
           totalSkipSub += res.skipped;
-          statusStr = `<span class="badge badge-ok">Submitted</span>`;
+          statusStr = `<span class="badge badge-ok">Attempted ✓</span>`;
           scoreStr = `<b>${res.correct}/${res.total}</b>`;
           timeStr = st.started ? formatMS(SET_DURATION_SEC - Math.max(0, st.remainingSec)) : "00:00";
           btnLabel = "Review";
@@ -3233,6 +4044,7 @@
         `Correct: ${totalCorrect} | Wrong: ${totalWrong}\n` +
         `Time Used: ${timeUsedAll} (Limit: ${swSelectedHours} Hr)`;
 
+      renderOverallPastScheduledCard();
       updateSyncBadgeUI();
       window.scrollTo(0, 0);
     }
@@ -3297,10 +4109,22 @@
         timeUsedSec: usedAll,
         setsSubmitted: setsDone,
         setBreakdown: setBreakdown,
+        swSelectedHours: swSelectedHours,
+        swOverallDurationSec: swOverallDurationSec,
+        swOverallRemainingSec: Math.max(0, swOverallRemainingSec),
+        swExamStarted: swExamStarted,
+        swFinalSubmitted: swFinalSubmitted,
+        currentSetIdx: currentSetIdx,
+        swUserAnswers: swUserAnswers,
+        swMarkedSet: swMarkedSet,
+        setStates: setStates,
+        swLegacyBreakdown: swLegacyBreakdown,
         autoSubmitted: !!isAuto,
         submittedAt: formatDateTime(Date.now()),
-        submittedTs: Date.now()
+        submittedTs: Date.now(),
+        updatedTs: Date.now()
       };
+      traineeAttemptedByExam["SETWISE_MASTER"] = rec;
       await pushSubmissionRecord(rec);
     }
 
@@ -3337,22 +4161,98 @@
       } catch (e) {}
     }
 
-    function startScheduledExamAfterLogin(profile) {
-      const now = Date.now();
+    async function startScheduledExamAfterLogin(profile) {
+      const btn = document.getElementById("startExamBtn");
+      const prevTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Checking your previous attempt on server..."; }
+
       candidate = profile;
       activeExamId = scheduledExam.id;
       activeExamTitle = scheduledExam.t;
       activeDurationSec = scheduledExam.m * 60;
       schedPersonalEndTs = scheduledExam.e; // FIXED END TIME FOR EVERYONE
+      schedCloudSummary = null;
+      schedRestoredFromServer = false;
 
+      // FIRST: Check if this trainee ALREADY submitted this scheduled exam on server or device!
+      const alreadyDone = await restoreSubmittedSchedExamIfExists(profile);
+      if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
+      if (alreadyDone) return;
+
+      const now = Date.now();
       // If trainee logged in BEFORE fixed start time -> Enter Waiting Room!
       if (now < scheduledExam.s) {
         enterWaitingRoom();
         return;
       }
 
-      // Otherwise (live window or after end time) -> Launch or check submitted scorecard
-      beginOrResumeScheduledExam(profile);
+      // Otherwise (live window or after end time) -> Launch or resume
+      await beginOrResumeScheduledExam(profile);
+    }
+
+    async function restoreSubmittedSchedExamIfExists(profile) {
+      const cmsKey = sanitizeKey(profile.cmsId);
+      const sessKey = getSchedSessionKey(activeExamId, profile.cmsId);
+
+      // 1. Check localStorage (v6 & legacy v5) for already-submitted attempt
+      for (const sKey of [SCHED_STORE_KEY, "rrb_alp_2026_sched_sessions_v5"]) {
+        try {
+          const all = JSON.parse(localStorage.getItem(sKey) || "{}");
+          const saved = all[sessKey];
+          if (saved && saved.submitted) {
+            candidate = { ...profile, ...(saved.candidate || {}), ...profile };
+            activeQIndices = Array.isArray(saved.qIndices) ? saved.qIndices : [];
+            activeDurationSec = saved.durationSec || (scheduledExam.m * 60);
+            schedLoginTs = saved.loginTs || Date.now();
+            schedStartActualTs = saved.startActualTs || Math.max(scheduledExam.s, schedLoginTs);
+            schedSubmitTs = saved.submitTs || scheduledExam.e;
+            schedUserAnswers = saved.userAnswers || {};
+            schedMarkedSet = saved.markedSet || {};
+            schedSubmitted = true;
+            schedAutoSubmitted = !!saved.autoSubmitted;
+            schedRemainingSec = 0;
+            schedRestoredFromServer = true;
+            clearInterval(lobbyTicker);
+            clearInterval(waitingTicker);
+            showSchedResultScreen();
+            return true;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Check Firebase server (/submissions/{examFolder}/{cmsKey}.json + legacy flat key)
+      const cloudRec = await fetchSingleExamRecordFromCloud(activeExamId, profile.cmsId);
+      if (cloudRec && (cloudRec.submittedTs || cloudRec.totalQ !== undefined)) {
+        candidate = { ...profile };
+        activeExamTitle = cloudRec.examTitle || scheduledExam.t;
+        activeQIndices = Array.isArray(cloudRec.qIndices) ? cloudRec.qIndices : [];
+        schedUserAnswers = cloudRec.userAnswers || {};
+        schedMarkedSet = cloudRec.markedSet || {};
+        schedLoginTs = cloudRec.loginTs || cloudRec.submittedTs || scheduledExam.s;
+        schedStartActualTs = cloudRec.startActualTs || scheduledExam.s;
+        schedSubmitTs = cloudRec.submitTs || cloudRec.submittedTs || scheduledExam.e;
+        schedSubmitted = true;
+        schedAutoSubmitted = !!cloudRec.autoSubmitted;
+        schedRemainingSec = 0;
+        schedRestoredFromServer = true;
+        schedCloudSummary = {
+          correct: Number(cloudRec.correct || 0),
+          wrong: Number(cloudRec.wrong || 0),
+          skipped: Number(cloudRec.skipped || 0),
+          total: Number(cloudRec.totalQ || scheduledExam.n || activeQIndices.length),
+          pct: cloudRec.pct !== undefined ? Number(cloudRec.pct).toFixed(1) : "0.0",
+          timeUsedSec: Number(cloudRec.timeUsedSec || 0),
+          submittedAt: cloudRec.submittedAt || ""
+        };
+        traineeAttemptedByExam[sanitizeKey(activeExamId)] = cloudRec;
+        saveSchedSession();
+        clearInterval(lobbyTicker);
+        clearInterval(waitingTicker);
+        lastSyncState = "synced";
+        showSchedResultScreen();
+        return true;
+      }
+      return false;
     }
 
     function enterWaitingRoom() {
@@ -3411,13 +4311,15 @@
       window.scrollTo(0, 0);
     }
 
-    function beginOrResumeScheduledExam(profile) {
+    async function beginOrResumeScheduledExam(profile) {
       const now = Date.now();
       const errEl = document.getElementById("startErr");
       activeExamId = scheduledExam.id;
       activeExamTitle = scheduledExam.t;
       activeDurationSec = scheduledExam.m * 60;
       schedPersonalEndTs = scheduledExam.e; // FIXED END TIME FOR EVERYONE
+      schedCloudSummary = null;
+      schedRestoredFromServer = false;
 
       // Check if this CMS ID already started or submitted on this device
       try {
@@ -3712,19 +4614,32 @@
     }
 
     function computeSchedScore() {
+      if (schedCloudSummary && activeQIndices.length === 0) {
+        return {
+          correct: schedCloudSummary.correct,
+          wrong: schedCloudSummary.wrong,
+          skipped: schedCloudSummary.skipped,
+          total: schedCloudSummary.total,
+          pct: schedCloudSummary.pct,
+          timeUsedSec: schedCloudSummary.timeUsedSec,
+          isLegacySummary: true
+        };
+      }
       let correct = 0, wrong = 0, skipped = 0;
       activeQIndices.forEach((gIdx, lIdx) => {
         const chosen = schedUserAnswers[lIdx];
         if (chosen === undefined || chosen === null) skipped++;
-        else if (Number(chosen) === QUESTIONS[gIdx].ans) correct++;
+        else if (QUESTIONS[gIdx] && Number(chosen) === QUESTIONS[gIdx].ans) correct++;
         else wrong++;
       });
       const total = activeQIndices.length;
       const pct = total > 0 ? ((correct / total) * 100).toFixed(1) : "0.0";
       const endRef = schedSubmitTs || Math.min(Date.now(), scheduledExam ? scheduledExam.e : Date.now());
       const startRef = schedStartActualTs || (scheduledExam ? scheduledExam.s : endRef);
-      const timeUsedSec = Math.max(0, Math.min(activeDurationSec, Math.round((endRef - startRef) / 1000)));
-      return { correct, wrong, skipped, total, pct, timeUsedSec };
+      const timeUsedSec = schedCloudSummary && schedCloudSummary.timeUsedSec !== undefined
+        ? schedCloudSummary.timeUsedSec
+        : Math.max(0, Math.min(activeDurationSec, Math.round((endRef - startRef) / 1000)));
+      return { correct, wrong, skipped, total, pct, timeUsedSec, isLegacySummary: false };
     }
 
     function showSchedResultScreen() {
@@ -3735,6 +4650,16 @@
       document.getElementById("schedResultScreen").classList.remove("hidden");
 
       const st = computeSchedScore();
+      const aaBanner = document.getElementById("schedAlreadyAttemptedBanner");
+      if (aaBanner) {
+        if (schedRestoredFromServer) {
+          const whenStr = (schedCloudSummary && schedCloudSummary.submittedAt) ? ` on ${schedCloudSummary.submittedAt}` : "";
+          aaBanner.textContent = `✅ Already Attempted — Your saved scorecard${whenStr} has been loaded from server.`;
+          aaBanner.classList.remove("hidden");
+        } else {
+          aaBanner.classList.add("hidden");
+        }
+      }
       document.getElementById("resTitle").textContent = `${activeExamTitle} — Scorecard`;
       document.getElementById("resMeta").textContent =
         `${candidate.name} | CMS: ${candidate.cmsId} | Div: ${candidate.division} | ${candidate.designation} | ${candidate.course} | ${candidate.email}`;
@@ -3811,6 +4736,10 @@
         frag.appendChild(card);
       });
 
+      if (activeQIndices.length === 0 && schedCloudSummary) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:#334155;font-size:13.5px;line-height:1.55;"><b>✅ Scorecard Restored from Earlier Cloud Record</b><br>This test was submitted before full question-by-question cloud answer storage was enabled. Your official score (<b>${schedCloudSummary.correct}/${schedCloudSummary.total} • ${schedCloudSummary.pct}%</b>) is safely preserved on the server. All tests submitted from now on will also save complete question-by-question answer keys on the server.</div>`;
+        return;
+      }
       if (shown === 0) box.innerHTML = `<div class="card" style="text-align:center;color:#475569;font-weight:600;">No questions in this filter category.</div>`;
       else box.appendChild(frag);
     }
@@ -3841,10 +4770,17 @@
         totalQ: st.total,
         pct: Number(st.pct),
         timeUsedSec: st.timeUsedSec,
+        qIndices: activeQIndices,
+        userAnswers: schedUserAnswers,
+        markedSet: schedMarkedSet,
+        loginTs: schedLoginTs,
+        startActualTs: schedStartActualTs,
+        submitTs: schedSubmitTs || Date.now(),
         autoSubmitted: schedAutoSubmitted,
         submittedAt: formatDateTime(Date.now()),
         submittedTs: Date.now()
       };
+      traineeAttemptedByExam[sanitizeKey(activeExamId)] = rec;
       await pushSubmissionRecord(rec);
     }
 
@@ -3977,41 +4913,441 @@
     }
 
     // =========================================================================
-    // ADMIN CONTROLLER PANEL (Password: AIM@1226)
+    // CRYPTOGRAPHIC SHA-256 & SERVER-SIDE AUTHENTICATION (ADMIN + INSTRUCTORS)
     // =========================================================================
+    const SHA256_K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+
+    function utf8Bytes(str) {
+      if (typeof TextEncoder !== "undefined") {
+        return Array.from(new TextEncoder().encode(String(str)));
+      }
+      const enc = unescape(encodeURIComponent(String(str)));
+      const out = [];
+      for (let i = 0; i < enc.length; i++) out.push(enc.charCodeAt(i) & 0xff);
+      return out;
+    }
+
+    function sha256Hex(msg) {
+      const data = utf8Bytes(msg);
+      const bitLen = data.length * 8;
+      data.push(0x80);
+      while ((data.length % 64) !== 56) data.push(0);
+      const hi = Math.floor(bitLen / 0x100000000) >>> 0;
+      const lo = bitLen >>> 0;
+      data.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+      data.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+
+      const H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+      const w = new Array(64);
+      for (let offset = 0; offset < data.length; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          const idx = offset + i * 4;
+          w[i] = ((data[idx] << 24) | (data[idx + 1] << 16) | (data[idx + 2] << 8) | data[idx + 3]) >>> 0;
+        }
+        for (let i = 16; i < 64; i++) {
+          const x1 = w[i - 15];
+          const s0 = (((x1 >>> 7) | (x1 << 25)) ^ ((x1 >>> 18) | (x1 << 14)) ^ (x1 >>> 3)) >>> 0;
+          const x2 = w[i - 2];
+          const s1 = (((x2 >>> 17) | (x2 << 15)) ^ ((x2 >>> 19) | (x2 << 13)) ^ (x2 >>> 10)) >>> 0;
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let i = 0; i < 64; i++) {
+          const S1 = (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) >>> 0;
+          const ch = ((e & f) ^ ((~e) & g)) >>> 0;
+          const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+          const S0 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) >>> 0;
+          const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e;
+          e = (d + temp1) >>> 0;
+          d = c; c = b; b = a;
+          a = (temp1 + temp2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+        H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+        H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+      return H.map(x => x.toString(16).padStart(8, "0")).join("");
+    }
+
+    function stretchedHash(secret, salt, rounds) {
+      const r = rounds || 2000;
+      let h = sha256Hex(`${salt}:${secret}`);
+      for (let i = 1; i < r; i++) {
+        h = sha256Hex(`${h}:${salt}:${i}`);
+      }
+      return h;
+    }
+
+    function generateRandomSalt() {
+      const bytes = new Uint8Array(12);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return "S_" + Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function firebaseAuthFetch(subPath, options) {
+      const base = getCleanDbUrl();
+      if (!base) return null;
+      const primaryUrl = `${base}/${authStoragePrefix}/${subPath}.json`;
+      try {
+        const resp = await fetch(primaryUrl, options);
+        if (resp.status === 401 || resp.status === 403) {
+          if (authStoragePrefix === "auth") {
+            authStoragePrefix = "exams/__SYS_AUTH";
+            const fallbackUrl = `${base}/${authStoragePrefix}/${subPath}.json`;
+            return await fetch(fallbackUrl, options);
+          }
+        }
+        return resp;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function fetchAdminAuthFromServer() {
+      const base = getCleanDbUrl();
+      if (base) {
+        const resp = await firebaseAuthFetch("admin", { method: "GET" });
+        if (resp && resp.ok) {
+          const data = await resp.json();
+          if (data && data.adminSalt && data.adminHash) {
+            const merged = {
+              adminSalt: data.adminSalt,
+              adminHash: data.adminHash,
+              masterSalt: data.masterSalt || BOOTSTRAP_AUTH_CONFIG.masterSalt,
+              masterHash: data.masterHash || BOOTSTRAP_AUTH_CONFIG.masterHash,
+              updatedAt: data.updatedAt || ""
+            };
+            try { localStorage.setItem(LOCAL_AUTH_ADMIN_KEY, JSON.stringify(merged)); } catch (e) {}
+            return merged;
+          }
+          // Server node empty: bootstrap default hashed credentials onto Firebase server immediately!
+          const initDoc = { ...BOOTSTRAP_AUTH_CONFIG, initializedAt: formatDateTime(Date.now()) };
+          await firebaseAuthFetch("admin", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(initDoc)
+          });
+          try { localStorage.setItem(LOCAL_AUTH_ADMIN_KEY, JSON.stringify(initDoc)); } catch (e) {}
+          return initDoc;
+        }
+      }
+      try {
+        const localCfg = JSON.parse(localStorage.getItem(LOCAL_AUTH_ADMIN_KEY) || "null");
+        if (localCfg && localCfg.adminSalt && localCfg.adminHash) return localCfg;
+      } catch (e) {}
+      return { ...BOOTSTRAP_AUTH_CONFIG };
+    }
+
+    async function saveAdminPasswordToServer(newPassword) {
+      const cur = await fetchAdminAuthFromServer();
+      const newSalt = generateRandomSalt();
+      const newHash = stretchedHash(newPassword, newSalt, 2000);
+      const updatedDoc = {
+        adminSalt: newSalt,
+        adminHash: newHash,
+        masterSalt: cur.masterSalt || BOOTSTRAP_AUTH_CONFIG.masterSalt,
+        masterHash: cur.masterHash || BOOTSTRAP_AUTH_CONFIG.masterHash,
+        updatedAt: formatDateTime(Date.now()),
+        updatedTs: Date.now()
+      };
+      try { localStorage.setItem(LOCAL_AUTH_ADMIN_KEY, JSON.stringify(updatedDoc)); } catch (e) {}
+      const base = getCleanDbUrl();
+      if (base) {
+        const resp = await firebaseAuthFetch("admin", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedDoc)
+        });
+        if (!resp || !resp.ok) throw new Error("Server save failed");
+      }
+      return updatedDoc;
+    }
+
+    async function fetchInstructorsFromServer() {
+      const base = getCleanDbUrl();
+      if (base) {
+        const resp = await firebaseAuthFetch("instructors", { method: "GET" });
+        if (resp && resp.ok) {
+          const data = await resp.json();
+          const map = (data && typeof data === "object") ? data : {};
+          try { localStorage.setItem(LOCAL_AUTH_INST_KEY, JSON.stringify(map)); } catch (e) {}
+          return Object.values(map).filter(x => x && x.id && x.passHash);
+        }
+      }
+      try {
+        const localMap = JSON.parse(localStorage.getItem(LOCAL_AUTH_INST_KEY) || "{}");
+        return Object.values(localMap).filter(x => x && x.id && x.passHash);
+      } catch (e) { return []; }
+    }
+
+    async function fetchSingleInstructorFromServer(instId) {
+      const cleanId = sanitizeKey(instId);
+      const base = getCleanDbUrl();
+      if (base) {
+        const resp = await firebaseAuthFetch(`instructors/${encodeURIComponent(cleanId)}`, { method: "GET" });
+        if (resp && resp.ok) {
+          const rec = await resp.json();
+          if (rec && rec.id && rec.passHash) return rec;
+          return null;
+        }
+      }
+      try {
+        const localMap = JSON.parse(localStorage.getItem(LOCAL_AUTH_INST_KEY) || "{}");
+        return localMap[cleanId] || null;
+      } catch (e) { return null; }
+    }
+
+    async function saveInstructorToServer(instRec) {
+      const cleanId = sanitizeKey(instRec.id);
+      instRec.id = cleanId;
+      try {
+        const localMap = JSON.parse(localStorage.getItem(LOCAL_AUTH_INST_KEY) || "{}");
+        localMap[cleanId] = instRec;
+        localStorage.setItem(LOCAL_AUTH_INST_KEY, JSON.stringify(localMap));
+      } catch (e) {}
+      const base = getCleanDbUrl();
+      if (base) {
+        const resp = await firebaseAuthFetch(`instructors/${encodeURIComponent(cleanId)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(instRec)
+        });
+        if (!resp || !resp.ok) throw new Error("Server save failed");
+      }
+    }
+
+    async function deleteInstructorFromServer(instId) {
+      const cleanId = sanitizeKey(instId);
+      try {
+        const localMap = JSON.parse(localStorage.getItem(LOCAL_AUTH_INST_KEY) || "{}");
+        delete localMap[cleanId];
+        localStorage.setItem(LOCAL_AUTH_INST_KEY, JSON.stringify(localMap));
+      } catch (e) {}
+      const base = getCleanDbUrl();
+      if (base) {
+        await firebaseAuthFetch(`instructors/${encodeURIComponent(cleanId)}`, { method: "DELETE" });
+      }
+    }
+
+    function isCurrentUserAdmin() {
+      return !!(currentAuthUser && currentAuthUser.role === "admin");
+    }
+
+    function isExamVisibleToCurrentUser(ex) {
+      if (!ex || !ex.id || !ex.s || !ex.e) return false;
+      if (!currentAuthUser) return false;
+      if (currentAuthUser.role === "admin") return true;
+      return sanitizeKey(ex.createdBy || "") === sanitizeKey(currentAuthUser.id || "");
+    }
+
+    function isFolderVisibleToCurrentUser(folderKey) {
+      if (!currentAuthUser) return false;
+      if (currentAuthUser.role === "admin") return true;
+      return adminCreatedExams.some(ex => isExamVisibleToCurrentUser(ex) && sanitizeKey(ex.id) === sanitizeKey(folderKey));
+    }
+
+    function toggleInputPwd(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        if (btnEl) btnEl.textContent = "Hide";
+      } else {
+        inp.type = "password";
+        if (btnEl) btnEl.textContent = "Show";
+      }
+    }
+
+    function switchLoginRoleTab(role) {
+      const isAdm = (role === "admin");
+      document.getElementById("loginRoleTabs").classList.remove("hidden");
+      document.getElementById("lrBtn_admin").classList.toggle("active", isAdm);
+      document.getElementById("lrBtn_instructor").classList.toggle("active", !isAdm);
+      document.getElementById("loginFormAdmin").classList.toggle("hidden", !isAdm);
+      document.getElementById("loginFormInstructor").classList.toggle("hidden", isAdm);
+      document.getElementById("loginFormMasterReset").classList.add("hidden");
+      document.getElementById("adminPinErr").textContent = "";
+      document.getElementById("instLoginErr").textContent = "";
+      document.getElementById("mrResetErr").textContent = "";
+      setTimeout(() => {
+        try {
+          const target = isAdm ? document.getElementById("adminPinInput") : document.getElementById("instLoginIdInput");
+          if (target) target.focus();
+        } catch (e) {}
+      }, 50);
+    }
+
+    function openMasterResetView() {
+      document.getElementById("loginRoleTabs").classList.add("hidden");
+      document.getElementById("loginFormAdmin").classList.add("hidden");
+      document.getElementById("loginFormInstructor").classList.add("hidden");
+      document.getElementById("loginFormMasterReset").classList.remove("hidden");
+      ["mrMasterInput", "mrNewAdminInput", "mrConfirmAdminInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ""; el.type = "password"; }
+      });
+      document.getElementById("mrResetErr").textContent = "";
+      setTimeout(() => { try { document.getElementById("mrMasterInput").focus(); } catch (e) {} }, 50);
+    }
+
     function openAdminPinModal() {
       const inp = document.getElementById("adminPinInput");
       inp.value = "";
       inp.type = "password";
       const tbtn = document.getElementById("pwdToggleBtn");
       if (tbtn) tbtn.textContent = "Show";
+      const iId = document.getElementById("instLoginIdInput");
+      const iPwd = document.getElementById("instLoginPwdInput");
+      if (iId) iId.value = "";
+      if (iPwd) { iPwd.value = ""; iPwd.type = "password"; }
       document.getElementById("adminPinErr").textContent = "";
+      document.getElementById("adminPinOk").textContent = "";
+      document.getElementById("instLoginErr").textContent = "";
+      switchLoginRoleTab("admin");
       document.getElementById("adminPinModal").classList.remove("hidden");
       setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
-    }
-
-    function toggleAdminPwd() {
-      const inp = document.getElementById("adminPinInput");
-      const btn = document.getElementById("pwdToggleBtn");
-      if (inp.type === "password") { inp.type = "text"; btn.textContent = "Hide"; }
-      else { inp.type = "password"; btn.textContent = "Show"; }
     }
 
     function closeAdminPinModal() {
       document.getElementById("adminPinModal").classList.add("hidden");
     }
 
-    function verifyAdminPin() {
+    async function verifyAdminPin() {
       const val = document.getElementById("adminPinInput").value.trim();
-      if (val !== String(ADMIN_PIN)) {
-        document.getElementById("adminPinErr").textContent = "Incorrect Admin Password.";
-        return;
+      const errEl = document.getElementById("adminPinErr");
+      const btn = document.getElementById("admUnlockBtn");
+      if (!val) { errEl.textContent = "Please enter Admin Password."; return; }
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      errEl.textContent = "";
+      try {
+        const cfg = await fetchAdminAuthFromServer();
+        const hash = stretchedHash(val, cfg.adminSalt, 2000);
+        if (hash !== cfg.adminHash) {
+          errEl.textContent = "Incorrect Admin Password.";
+          btn.disabled = false;
+          btn.textContent = "Unlock Admin";
+          return;
+        }
+        currentAuthUser = { role: "admin", id: "ADMIN", name: "Admin", desig: "Exam Controller" };
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin";
+        closeAdminPinModal();
+        openAdminPanel();
+      } catch (e) {
+        errEl.textContent = "Verification error. Please retry.";
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin";
       }
-      closeAdminPinModal();
-      openAdminPanel();
+    }
+
+    async function resetAdminPwdViaMasterModal() {
+      const mPwd = document.getElementById("mrMasterInput").value.trim();
+      const nPwd = document.getElementById("mrNewAdminInput").value.trim();
+      const cPwd = document.getElementById("mrConfirmAdminInput").value.trim();
+      const errEl = document.getElementById("mrResetErr");
+      const btn = document.getElementById("mrSaveBtn");
+
+      if (!mPwd) { errEl.textContent = "Please enter the Master Password."; return; }
+      if (nPwd.length < 6) { errEl.textContent = "New Admin Password must be at least 6 characters."; return; }
+      if (nPwd !== cPwd) { errEl.textContent = "New Password and Confirm Password do not match."; return; }
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+      errEl.textContent = "";
+      try {
+        const cfg = await fetchAdminAuthFromServer();
+        const mHash = stretchedHash(mPwd, cfg.masterSalt || BOOTSTRAP_AUTH_CONFIG.masterSalt, 2000);
+        const expectedMHash = cfg.masterHash || BOOTSTRAP_AUTH_CONFIG.masterHash;
+        if (mHash !== expectedMHash) {
+          errEl.textContent = "Incorrect Master Password.";
+          btn.disabled = false;
+          btn.textContent = "Save New Password";
+          return;
+        }
+        await saveAdminPasswordToServer(nPwd);
+        btn.disabled = false;
+        btn.textContent = "Save New Password";
+        switchLoginRoleTab("admin");
+        document.getElementById("adminPinOk").textContent = "✅ Admin Password updated on server! Login with your new password.";
+      } catch (e) {
+        errEl.textContent = "Could not update password on server. Check network connection.";
+        btn.disabled = false;
+        btn.textContent = "Save New Password";
+      }
+    }
+
+    async function verifyInstructorLogin() {
+      const rawId = (document.getElementById("instLoginIdInput").value || "").trim().toUpperCase();
+      const pwd = (document.getElementById("instLoginPwdInput").value || "").trim();
+      const errEl = document.getElementById("instLoginErr");
+      const btn = document.getElementById("instUnlockBtn");
+
+      if (!rawId) { errEl.textContent = "Please enter your Instructor ID."; return; }
+      if (!pwd) { errEl.textContent = "Please enter your Password."; return; }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      errEl.textContent = "";
+      try {
+        const rec = await fetchSingleInstructorFromServer(rawId);
+        if (!rec) {
+          errEl.textContent = "Instructor ID not found.";
+          btn.disabled = false;
+          btn.textContent = "Login Instructor";
+          return;
+        }
+        if (rec.active === false) {
+          errEl.textContent = "This Instructor account is currently disabled by Admin.";
+          btn.disabled = false;
+          btn.textContent = "Login Instructor";
+          return;
+        }
+        const hash = stretchedHash(pwd, rec.salt, 2000);
+        if (hash !== rec.passHash) {
+          errEl.textContent = "Incorrect Instructor Password.";
+          btn.disabled = false;
+          btn.textContent = "Login Instructor";
+          return;
+        }
+        currentAuthUser = {
+          role: "instructor",
+          id: rec.id,
+          name: rec.name || rec.id,
+          desig: rec.desig || "Instructor"
+        };
+        btn.disabled = false;
+        btn.textContent = "Login Instructor";
+        closeAdminPinModal();
+        openAdminPanel();
+      } catch (e) {
+        errEl.textContent = "Login failed. Check internet connection and try again.";
+        btn.disabled = false;
+        btn.textContent = "Login Instructor";
+      }
     }
 
     function openAdminPanel() {
+      if (!currentAuthUser) { openAdminPinModal(); return; }
       const views = [
         ["start", "startScreen"],
         ["waiting", "waitingScreen"],
@@ -4028,6 +5364,23 @@
       document.getElementById("setStickyBar").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.add("hidden");
       document.getElementById("adminScreen").classList.remove("hidden");
+
+      const isAdm = isCurrentUserAdmin();
+      const hdrEl = document.getElementById("panelRoleHeading");
+      if (isAdm) {
+        hdrEl.innerHTML = `Admin Panel — Exam Controller <span class="role-badge adm">👑 ADMIN</span>`;
+      } else {
+        hdrEl.innerHTML = `Instructor Panel — ${escapeHtml(currentAuthUser.name)} <span class="role-badge inst">👨‍🏫 ${escapeHtml(currentAuthUser.id)}</span>`;
+      }
+
+      document.getElementById("tabSecurityBtn").classList.toggle("hidden", !isAdm);
+      document.getElementById("adminTabsBar").classList.toggle("two-col", !isAdm);
+      document.getElementById("tabResultsBtn").textContent = isAdm ? "📂 Test-Wise Data & CSV" : "📂 My Test Data & CSV";
+
+      selectedAdminTestId = null;
+      document.getElementById("admTestDetailView").classList.add("hidden");
+      document.getElementById("admTestListView").classList.remove("hidden");
+      switchAdminTab("create");
 
       const startInput = document.getElementById("admStartDt");
       if (!startInput.value) startInput.value = toDatetimeLocalValue(new Date());
@@ -4046,6 +5399,8 @@
     }
 
     function exitAdminPanel() {
+      currentAuthUser = null;
+      selectedAdminTestId = null;
       document.getElementById("adminScreen").classList.add("hidden");
       if (adminPrevView === "setExam") {
         document.getElementById("setStickyBar").classList.remove("hidden");
@@ -4069,14 +5424,215 @@
     }
 
     function switchAdminTab(tab) {
+      if (tab === "security" && !isCurrentUserAdmin()) tab = "create";
       const isCreate = (tab === "create");
+      const isResults = (tab === "results");
+      const isSec = (tab === "security");
       document.getElementById("tabCreateBtn").classList.toggle("active", isCreate);
-      document.getElementById("tabResultsBtn").classList.toggle("active", !isCreate);
+      document.getElementById("tabResultsBtn").classList.toggle("active", isResults);
+      document.getElementById("tabSecurityBtn").classList.toggle("active", isSec);
       document.getElementById("adminCreateTab").classList.toggle("hidden", !isCreate);
-      document.getElementById("adminResultsTab").classList.toggle("hidden", isCreate);
-      if (!isCreate) {
-        if (selectedAdminTestId) renderSelectedTestTrainees();
-        else renderTestFoldersList();
+      document.getElementById("adminResultsTab").classList.toggle("hidden", !isResults);
+      document.getElementById("adminSecurityTab").classList.toggle("hidden", !isSec);
+      if (isResults) {
+        if (selectedAdminTestId && isFolderVisibleToCurrentUser(selectedAdminTestId)) renderSelectedTestTrainees();
+        else { selectedAdminTestId = null; document.getElementById("admTestDetailView").classList.add("hidden"); document.getElementById("admTestListView").classList.remove("hidden"); renderTestFoldersList(); }
+      } else if (isSec) {
+        renderInstructorsTable();
+      }
+    }
+
+    // ==================== ADMIN INSTRUCTOR & PASSWORD MANAGEMENT ====================
+    async function addNewInstructor() {
+      if (!isCurrentUserAdmin()) return;
+      const name = (document.getElementById("newInstName").value || "").trim();
+      const rawId = (document.getElementById("newInstId").value || "").trim().toUpperCase();
+      const desig = (document.getElementById("newInstDesig").value || "").trim();
+      const pwd = (document.getElementById("newInstPwd").value || "").trim();
+      const errEl = document.getElementById("addInstErr");
+      const okEl = document.getElementById("addInstOk");
+      errEl.textContent = "";
+      okEl.textContent = "";
+
+      if (!name) { errEl.textContent = "Please enter Instructor Full Name."; return; }
+      if (!rawId || rawId.length < 3) { errEl.textContent = "Please enter an Instructor Login ID (min 3 characters, e.g. INST01)."; return; }
+      const cleanId = sanitizeKey(rawId);
+      if (cleanId === "ADMIN") { errEl.textContent = "ID 'ADMIN' is reserved. Choose another Instructor ID."; return; }
+      if (pwd.length < 4) { errEl.textContent = "Password must be at least 4 characters."; return; }
+
+      if (adminInstructorsList.some(x => sanitizeKey(x.id) === cleanId)) {
+        errEl.textContent = `Instructor ID "${cleanId}" already exists. Use Reset Password or pick another ID.`;
+        return;
+      }
+
+      try {
+        const salt = generateRandomSalt();
+        const passHash = stretchedHash(pwd, salt, 2000);
+        const rec = {
+          id: cleanId,
+          name: name,
+          desig: desig || "Instructor",
+          salt: salt,
+          passHash: passHash,
+          active: true,
+          createdAt: formatDateTime(Date.now()),
+          createdTs: Date.now()
+        };
+        await saveInstructorToServer(rec);
+        document.getElementById("newInstName").value = "";
+        document.getElementById("newInstId").value = "";
+        document.getElementById("newInstDesig").value = "";
+        document.getElementById("newInstPwd").value = "";
+        okEl.textContent = `✅ Instructor "${name}" (${cleanId}) added & saved securely on server!`;
+        adminInstructorsList = await fetchInstructorsFromServer();
+        renderInstructorsTable();
+      } catch (e) {
+        errEl.textContent = "Could not save instructor to server. Please check Firebase connection.";
+      }
+    }
+
+    function renderInstructorsTable() {
+      const tb = document.getElementById("instructorsTableBody");
+      const cntEl = document.getElementById("instTotalCount");
+      if (!tb) return;
+      const sorted = [...adminInstructorsList].sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+      if (cntEl) cntEl.textContent = sorted.length;
+      if (sorted.length === 0) {
+        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px;">No instructors added yet.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = sorted.map(inst => {
+        const safeId = escapeHtml(inst.id).replace(/'/g, "");
+        const isActive = inst.active !== false;
+        const testCnt = adminCreatedExams.filter(ex => sanitizeKey(ex.createdBy || "") === sanitizeKey(inst.id)).length;
+        return `<tr>
+          <td><b>${escapeHtml(inst.name)}</b><br><span style="font-size:11.5px;color:#1e40af;font-weight:700;">ID: ${escapeHtml(inst.id)}</span>${inst.desig ? `<br><span style="font-size:11px;color:#64748b;">${escapeHtml(inst.desig)}</span>` : ""}</td>
+          <td>${isActive ? `<span class="badge badge-ok">Active</span>` : `<span class="badge badge-no">Disabled</span>`}</td>
+          <td><b>${testCnt}</b> test(s)</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="tbl-btn" onclick="openInstResetPwdModal('${safeId}')">🔑 Reset Pwd</button>
+            <button type="button" class="tbl-btn" onclick="toggleInstructorActive('${safeId}')">${isActive ? "Disable" : "Enable"}</button>
+            <button type="button" class="tbl-btn del" onclick="confirmDeleteInstructor('${safeId}')">Del</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function openInstResetPwdModal(instId) {
+      if (!isCurrentUserAdmin()) return;
+      const inst = adminInstructorsList.find(x => sanitizeKey(x.id) === sanitizeKey(instId));
+      if (!inst) return;
+      pendingResetInstId = inst.id;
+      document.getElementById("irpTitle").textContent = `Reset Password — ${inst.name} (${inst.id})`;
+      document.getElementById("irpSub").textContent = "Admin Direct Reset: Enter a new password below (no old password or master password needed).";
+      const inp = document.getElementById("irpNewPwd");
+      inp.value = "";
+      inp.type = "password";
+      document.getElementById("irpErr").textContent = "";
+      document.getElementById("instResetPwdModal").classList.remove("hidden");
+      setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
+    }
+
+    function closeInstResetPwdModal() {
+      pendingResetInstId = null;
+      document.getElementById("instResetPwdModal").classList.add("hidden");
+    }
+
+    async function submitInstructorPwdReset() {
+      if (!isCurrentUserAdmin() || !pendingResetInstId) return;
+      const newPwd = (document.getElementById("irpNewPwd").value || "").trim();
+      const errEl = document.getElementById("irpErr");
+      const btn = document.getElementById("irpSaveBtn");
+      if (newPwd.length < 4) { errEl.textContent = "New password must be at least 4 characters."; return; }
+      const inst = adminInstructorsList.find(x => sanitizeKey(x.id) === sanitizeKey(pendingResetInstId));
+      if (!inst) { closeInstResetPwdModal(); return; }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      errEl.textContent = "";
+      try {
+        const salt = generateRandomSalt();
+        const updated = {
+          ...inst,
+          salt: salt,
+          passHash: stretchedHash(newPwd, salt, 2000),
+          passUpdatedAt: formatDateTime(Date.now())
+        };
+        await saveInstructorToServer(updated);
+        adminInstructorsList = await fetchInstructorsFromServer();
+        renderInstructorsTable();
+        btn.disabled = false;
+        btn.textContent = "Reset Password";
+        const nm = inst.name;
+        const iid = inst.id;
+        closeInstResetPwdModal();
+        openModal("Password Reset Successful", `New password for ${nm} (${iid}) has been hashed and saved on the server.`, "OK", "confirm-green", null, false);
+      } catch (e) {
+        errEl.textContent = "Could not update password on server. Try again.";
+        btn.disabled = false;
+        btn.textContent = "Reset Password";
+      }
+    }
+
+    async function toggleInstructorActive(instId) {
+      if (!isCurrentUserAdmin()) return;
+      const inst = adminInstructorsList.find(x => sanitizeKey(x.id) === sanitizeKey(instId));
+      if (!inst) return;
+      const updated = { ...inst, active: inst.active === false ? true : false };
+      try {
+        await saveInstructorToServer(updated);
+        adminInstructorsList = await fetchInstructorsFromServer();
+        renderInstructorsTable();
+      } catch (e) {}
+    }
+
+    function confirmDeleteInstructor(instId) {
+      if (!isCurrentUserAdmin()) return;
+      const inst = adminInstructorsList.find(x => sanitizeKey(x.id) === sanitizeKey(instId));
+      if (!inst) return;
+      openModal(
+        "Delete Instructor Account?",
+        `Remove instructor "${inst.name}" (${inst.id}) from the server? They will no longer be able to log in. Existing test results stay safe for Admin.`,
+        "Yes, Delete",
+        "confirm-red",
+        async () => {
+          await deleteInstructorFromServer(inst.id);
+          adminInstructorsList = await fetchInstructorsFromServer();
+          renderInstructorsTable();
+        },
+        true
+      );
+    }
+
+    async function changeAdminPasswordInPanel() {
+      if (!isCurrentUserAdmin()) return;
+      const mPwd = (document.getElementById("chgMasterPwd").value || "").trim();
+      const nPwd = (document.getElementById("chgNewAdminPwd").value || "").trim();
+      const cPwd = (document.getElementById("chgConfirmAdminPwd").value || "").trim();
+      const errEl = document.getElementById("chgAdminErr");
+      const okEl = document.getElementById("chgAdminOk");
+      errEl.textContent = "";
+      okEl.textContent = "";
+
+      if (!mPwd) { errEl.textContent = "Master Password is required to change Admin Password."; return; }
+      if (nPwd.length < 6) { errEl.textContent = "New Admin Password must be at least 6 characters."; return; }
+      if (nPwd !== cPwd) { errEl.textContent = "New Password and Confirm Password do not match."; return; }
+
+      try {
+        const cfg = await fetchAdminAuthFromServer();
+        const mHash = stretchedHash(mPwd, cfg.masterSalt || BOOTSTRAP_AUTH_CONFIG.masterSalt, 2000);
+        const expectedMHash = cfg.masterHash || BOOTSTRAP_AUTH_CONFIG.masterHash;
+        if (mHash !== expectedMHash) {
+          errEl.textContent = "Incorrect Master Password.";
+          return;
+        }
+        await saveAdminPasswordToServer(nPwd);
+        document.getElementById("chgMasterPwd").value = "";
+        document.getElementById("chgNewAdminPwd").value = "";
+        document.getElementById("chgConfirmAdminPwd").value = "";
+        okEl.textContent = "✅ Admin Password updated securely on the server! Use the new password on your next login.";
+      } catch (e) {
+        errEl.textContent = "Server error while updating Admin Password. Check internet connection.";
       }
     }
 
@@ -4155,12 +5711,18 @@
       const payload = { id: examId, t: title, bn: batchName, tn: testNo, n: qCount, m: mins, s: sTs, e: eTs, p: pool, sd: paperSeed, sh: shuffleOrder };
       const enc = encodeExamPayload(payload);
       const fullLink = `${baseUrl}?e=${enc}`;
+      const creatorId = currentAuthUser ? currentAuthUser.id : "ADMIN";
+      const creatorName = currentAuthUser ? currentAuthUser.name : "Admin";
+      const creatorRole = currentAuthUser ? currentAuthUser.role : "admin";
       const examRecord = {
         ...payload,
         batchName: batchName,
         testNo: testNo,
         examDate: formatDateOnly(sTs),
         examTime: formatWindowTimeStr(sTs, eTs, mins),
+        createdBy: creatorId,
+        createdByName: creatorName,
+        createdByRole: creatorRole,
         link: fullLink,
         createdAt: formatDateTime(Date.now()),
         createdTs: Date.now()
@@ -4275,7 +5837,7 @@
           adminByTest = parsed.byTest;
           adminSubmissions = parsed.flatList;
         } catch (e) { adminByTest = {}; adminSubmissions = []; }
-        try { adminCreatedExams = Object.values(JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}")); } catch (e) { adminCreatedExams = []; }
+        try { adminCreatedExams = Object.values(JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}")).filter(x => x && x.id && x.s && x.e); } catch (e) { adminCreatedExams = []; }
         const msg = `Loaded ${adminSubmissions.length} local trainee record(s) across ${Object.keys(adminByTest).length} test(s).`;
         if (statusMsg) statusMsg.textContent = msg;
         if (tdMsg) tdMsg.textContent = msg;
@@ -4294,8 +5856,8 @@
           const parsed = parseSubmissionsIntoTestMap(subData);
           adminByTest = parsed.byTest;
           adminSubmissions = parsed.flatList;
-          adminCreatedExams = exData ? Object.values(exData).filter(Boolean) : [];
-          const okMsg = `✅ Live synced: ${adminSubmissions.length} trainee record(s) (${formatDateTime(Date.now())}).`;
+          adminCreatedExams = exData ? Object.values(exData).filter(x => x && x.id && x.s && x.e) : [];
+          const okMsg = `✅ Live synced (${formatDateTime(Date.now())}).`;
           if (statusMsg) statusMsg.textContent = okMsg;
           if (tdMsg) tdMsg.textContent = okMsg;
         } catch (e) {
@@ -4305,17 +5867,23 @@
         }
       }
 
+      if (isCurrentUserAdmin()) {
+        adminInstructorsList = await fetchInstructorsFromServer();
+        renderInstructorsTable();
+      }
       renderCreatedExamsTable();
       renderTestFoldersList();
-      if (selectedAdminTestId) {
+      if (selectedAdminTestId && isFolderVisibleToCurrentUser(selectedAdminTestId)) {
         renderSelectedTestTrainees();
       }
     }
 
     function buildAllTestFoldersMeta() {
       const map = new Map();
+      const isAdm = isCurrentUserAdmin();
 
       adminCreatedExams.forEach(ex => {
+        if (!isExamVisibleToCurrentUser(ex)) return;
         const fk = sanitizeKey(ex.id);
         map.set(fk, {
           folderKey: fk,
@@ -4325,6 +5893,9 @@
           testNo: ex.testNo || ex.tn || "",
           examDate: ex.examDate || (ex.s ? formatDateOnly(ex.s) : ""),
           examTime: ex.examTime || (ex.s && ex.e ? formatWindowTimeStr(ex.s, ex.e, ex.m) : ""),
+          createdBy: ex.createdBy || "ADMIN",
+          createdByName: ex.createdByName || "Admin",
+          createdByRole: ex.createdByRole || "admin",
           isScheduled: true,
           qCount: ex.n,
           mins: ex.m,
@@ -4336,50 +5907,59 @@
         });
       });
 
-      Object.entries(adminByTest).forEach(([fk, list]) => {
-        if (!map.has(fk)) {
-          const latest = list.reduce((a, b) => ((b.submittedTs || 0) > (a.submittedTs || 0) ? b : a), list[0] || {});
-          const isMaster = (fk === "SETWISE_MASTER");
-          map.set(fk, {
-            folderKey: fk,
-            examId: isMaster ? "SETWISE_MASTER" : (latest.examId || fk),
-            title: isMaster ? "17-Set Master CBT (643Q)" : (latest.examTitle || fk),
-            batchName: latest.batchName || "",
-            testNo: latest.testNo || "",
-            examDate: latest.examDate || (latest.submittedTs ? formatDateOnly(latest.submittedTs) : ""),
-            examTime: latest.examTime || "",
+      // Only Admin sees global archive folders and the 17-Set Master folder
+      if (isAdm) {
+        Object.entries(adminByTest).forEach(([fk, list]) => {
+          if (!map.has(fk)) {
+            const latest = list.reduce((a, b) => ((b.submittedTs || 0) > (a.submittedTs || 0) ? b : a), list[0] || {});
+            const isMaster = (fk === "SETWISE_MASTER");
+            map.set(fk, {
+              folderKey: fk,
+              examId: isMaster ? "SETWISE_MASTER" : (latest.examId || fk),
+              title: isMaster ? "17-Set Master CBT (643Q)" : (latest.examTitle || fk),
+              batchName: latest.batchName || "",
+              testNo: latest.testNo || "",
+              examDate: latest.examDate || (latest.submittedTs ? formatDateOnly(latest.submittedTs) : ""),
+              examTime: latest.examTime || "",
+              createdBy: "ADMIN",
+              createdByName: "Admin",
+              createdByRole: "admin",
+              isScheduled: false,
+              isMaster: isMaster,
+              qCount: latest.totalQ || (isMaster ? 643 : 0),
+              mins: null,
+              startTs: null,
+              endTs: null,
+              pool: "ALL",
+              link: "",
+              sortTs: isMaster ? 1 : (latest.submittedTs || 0)
+            });
+          }
+        });
+
+        if (!map.has("SETWISE_MASTER")) {
+          map.set("SETWISE_MASTER", {
+            folderKey: "SETWISE_MASTER",
+            examId: "SETWISE_MASTER",
+            title: "17-Set Master CBT (643Q)",
+            batchName: "",
+            testNo: "Set 1 to 17",
+            examDate: "",
+            examTime: "20 Mins/Set (1-6 Hrs)",
+            createdBy: "ADMIN",
+            createdByName: "Admin",
+            createdByRole: "admin",
             isScheduled: false,
-            isMaster: isMaster,
-            qCount: latest.totalQ || (isMaster ? 643 : 0),
+            isMaster: true,
+            qCount: 643,
             mins: null,
             startTs: null,
             endTs: null,
             pool: "ALL",
             link: "",
-            sortTs: isMaster ? 1 : (latest.submittedTs || 0)
+            sortTs: 0
           });
         }
-      });
-
-      if (!map.has("SETWISE_MASTER")) {
-        map.set("SETWISE_MASTER", {
-          folderKey: "SETWISE_MASTER",
-          examId: "SETWISE_MASTER",
-          title: "17-Set Master CBT (643Q)",
-          batchName: "",
-          testNo: "Set 1 to 17",
-          examDate: "",
-          examTime: "20 Mins/Set (1-6 Hrs)",
-          isScheduled: false,
-          isMaster: true,
-          qCount: 643,
-          mins: null,
-          startTs: null,
-          endTs: null,
-          pool: "ALL",
-          link: "",
-          sortTs: 0
-        });
       }
 
       return Array.from(map.values()).sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
@@ -4396,9 +5976,10 @@
 
     function renderCreatedExamsTable() {
       const tb = document.getElementById("createdExamsBody");
-      const sorted = [...adminCreatedExams].sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+      const isAdm = isCurrentUserAdmin();
+      const sorted = adminCreatedExams.filter(isExamVisibleToCurrentUser).sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
       if (sorted.length === 0) {
-        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px;">No scheduled exams created yet.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:14px;">${isAdm ? "No scheduled exams created yet." : "You have not created any scheduled exams yet."}</td></tr>`;
         return;
       }
       const now = Date.now();
@@ -4408,13 +5989,19 @@
         const bn = ex.batchName || ex.bn || "";
         const tn = ex.testNo || ex.tn || "";
         const subTags = [bn ? `Batch: ${escapeHtml(bn)}` : "", tn ? `Test: ${escapeHtml(tn)}` : ""].filter(Boolean).join(" • ");
+        const cRole = ex.createdByRole || "admin";
+        const cName = ex.createdByName || "Admin";
+        const cId = ex.createdBy || "ADMIN";
+        const creatorTag = isAdm
+          ? `<br><span class="creator-chip ${cRole === "instructor" ? "inst" : ""}">${cRole === "instructor" ? `👨‍🏫 By: ${escapeHtml(cName)} (${escapeHtml(cId)})` : "👑 By: Admin"}</span>`
+          : "";
         let badge = `<span class="badge badge-ok">LIVE</span>`;
         if (now < ex.s) badge = `<span class="badge badge-warn">Upcoming</span>`;
         else if (now >= ex.e) badge = `<span class="badge badge-skip">Ended</span>`;
         const safeId = escapeHtml(ex.id).replace(/'/g, "");
         const safeFk = escapeHtml(fk).replace(/'/g, "");
         return `<tr>
-          <td><b>${escapeHtml(ex.t)}</b>${subTags ? `<br><span style="font-size:11px;color:#0f172a;font-weight:600;">${subTags}</span>` : ""}<br><span style="font-size:11px;color:#64748b;">${formatDateOnly(ex.s)} • ${formatWindowTimeStr(ex.s, ex.e, ex.m)}</span><br><span style="font-size:11px;color:#1d4ed8;font-weight:700;">👥 ${cnt} Trainee(s)</span></td>
+          <td><b>${escapeHtml(ex.t)}</b>${subTags ? `<br><span style="font-size:11px;color:#0f172a;font-weight:600;">${subTags}</span>` : ""}<br><span style="font-size:11px;color:#64748b;">${formatDateOnly(ex.s)} • ${formatWindowTimeStr(ex.s, ex.e, ex.m)}</span><br><span style="font-size:11px;color:#1d4ed8;font-weight:700;">👥 ${cnt} Trainee(s)</span>${creatorTag}</td>
           <td><b>${ex.n}Q</b> • ${ex.m}m<br><span style="font-size:11px;color:#64748b;">${escapeHtml(getPoolLabel(ex.p))}</span></td>
           <td>${badge}</td>
           <td style="white-space:nowrap;">
@@ -4431,7 +6018,7 @@
     function renderTestFoldersList() {
       const q = (document.getElementById("admTestSearch")?.value || "").trim().toLowerCase();
       const folders = buildAllTestFoldersMeta();
-      const totalTraineesAll = Object.values(adminByTest).reduce((s, arr) => s + arr.length, 0);
+      const totalTraineesAll = folders.reduce((s, m) => s + ((adminByTest[m.folderKey] || []).length), 0);
 
       document.getElementById("admTotalTests").textContent = folders.length;
       document.getElementById("admAllTrainees").textContent = totalTraineesAll;
@@ -4467,7 +6054,7 @@
               </div>
               <div>${getTestStatusBadge(meta)}</div>
             </div>
-            <div class="tf-meta">${headingSummary}</div>
+            <div class="tf-meta">${headingSummary}${isCurrentUserAdmin() && meta.createdByRole === "instructor" ? ` &nbsp;|&nbsp; <span class="creator-chip inst" style="margin-top:0;">👨‍🏫 ${escapeHtml(meta.createdByName || meta.createdBy)} (${escapeHtml(meta.createdBy)})</span>` : ""}</div>
             <div class="tf-pills">
               <span class="tf-pill">👥 Trainees: ${cnt}</span>
               <span class="tf-pill green">🏆 Top: ${topStr}</span>
@@ -4484,6 +6071,7 @@
     }
 
     function openTestFolder(folderKey, switchTabNow) {
+      if (!isFolderVisibleToCurrentUser(folderKey)) return;
       selectedAdminTestId = folderKey;
       if (switchTabNow) switchAdminTab("results");
       document.getElementById("admTestListView").classList.add("hidden");
@@ -4596,7 +6184,7 @@
 
     function viewScheduledExamPaper(examId) {
       const ex = adminCreatedExams.find(x => x.id === examId);
-      if (!ex) return;
+      if (!ex || !isExamVisibleToCurrentUser(ex)) return;
       const qList = pickQuestionsForExam({ ...ex, sh: 0 }, null);
       const bn = ex.batchName || ex.bn || "—";
       const tn = ex.testNo || ex.tn || ex.id;
@@ -4617,7 +6205,7 @@
 
     function copySavedExamLink(examId) {
       const ex = adminCreatedExams.find(x => x.id === examId);
-      if (!ex) return;
+      if (!ex || !isExamVisibleToCurrentUser(ex)) return;
       const bn = ex.batchName || ex.bn || "—";
       const tn = ex.testNo || ex.tn || ex.id;
       const waMsg =
@@ -4635,6 +6223,8 @@
     }
 
     function confirmDeleteExam(examId) {
+      const ex = adminCreatedExams.find(x => x.id === examId);
+      if (!ex || !isExamVisibleToCurrentUser(ex)) return;
       openModal(
         "Delete Exam Link Entry?",
         "Remove this exam link from the Created Exams list? (Trainee results in Test-Wise Data will stay safe unless deleted separately.)",
@@ -4735,6 +6325,7 @@
     }
 
     function confirmClearTestByFolder(folderKey) {
+      if (!isFolderVisibleToCurrentUser(folderKey)) return;
       const meta = buildAllTestFoldersMeta().find(m => m.folderKey === folderKey);
       const tName = meta ? meta.title : folderKey;
       const list = adminByTest[folderKey] || [];
@@ -4835,6 +6426,7 @@
     }
 
     function exportTestCSVByFolder(folderKey) {
+      if (!isFolderVisibleToCurrentUser(folderKey)) return;
       const list = sortTraineeRecords(adminByTest[folderKey] || []);
       if (list.length === 0) {
         openModal("No Submissions Available", "No trainee submissions have been recorded for this examination yet. Export is unavailable.", "OK", "confirm-blue", null, false);
