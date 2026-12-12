@@ -1199,16 +1199,177 @@
       font-weight: 700;
       margin-bottom: 10px;
     }
+
+    /* LIVE TEST NOTIFICATION BELL, TOAST & MODAL */
+    .hdr-left-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .hdr-bell-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .hdr-bell-btn:hover { background: rgba(245, 158, 11, 0.36); }
+    .notif-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      animation: pulse 1.5s infinite;
+    }
+    .live-notif-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 520px;
+      z-index: 10050;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border: 2px solid #fbbf24;
+      border-radius: 13px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.42);
+      animation: slideDownToast 0.28s ease-out;
+    }
+    @keyframes slideDownToast {
+      from { opacity: 0; transform: translate(-50%, -18px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .lnt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .lnt-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #fde047;
+    }
+    .lnt-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lnt-close:hover { background: rgba(255, 255, 255, 0.26); }
+    .lnt-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 4px 0 3px;
+      color: #ffffff;
+    }
+    .lnt-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .lnt-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .lnt-join-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lnt-join-btn:hover { background: #4ade80; }
+    .lnt-later-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: transparent;
+      color: #f1f5f9;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .notif-perm-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+    .vis-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .vis-pill.on { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .vis-pill.off { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
   </style>
 </head>
 <body>
+  <!-- FLOATING LIVE NEW TEST NOTIFICATION TOAST -->
+  <div id="liveNotifToast" class="live-notif-toast hidden" role="status" aria-live="polite">
+    <div class="lnt-top">
+      <div id="lntKicker" class="lnt-kicker">🔔 NEW LIVE TEST AVAILABLE</div>
+      <button type="button" class="lnt-close" onclick="dismissLiveNotifToast()" aria-label="Close">✕</button>
+    </div>
+    <div id="lntTitle" class="lnt-title">Scheduled CBT Examination</div>
+    <div id="lntMeta" class="lnt-meta"></div>
+    <div class="lnt-actions">
+      <button type="button" id="lntJoinBtn" class="lnt-join-btn" onclick="joinFromLiveNotifToast()">🚀 Join / Open Test →</button>
+      <button type="button" class="lnt-later-btn" onclick="dismissLiveNotifToast()">Dismiss</button>
+    </div>
+  </div>
   <div class="main-wrap">
     <div class="header">
       <div class="header-kicker">Indian Railways • Computer Based Test Portal</div>
       <h1 id="headerTitle">GDCE / RRB ALP 2026 — Online CBT Examination Portal</h1>
       <p id="headerSub">643 Verified Question Bank • Bilingual (English + Hindi) • 17 Practice Sets (40Q / 20 Min per Set)</p>
       <div class="header-nav">
-        <button type="button" class="hdr-home-btn" onclick="goToHomePage()">🏠 Home</button>
+        <div class="hdr-left-group">
+          <button type="button" class="hdr-home-btn" onclick="goToHomePage()">🏠 Home</button>
+          <button type="button" id="hdrBellBtn" class="hdr-bell-btn" onclick="openNotifModal()" title="Live Test Notifications">🔔 Alerts <span id="notifCountBadge" class="notif-badge hidden">0</span></button>
+        </div>
         <div class="lang-toggle-group" role="group" aria-label="Question Language Mode">
           <button type="button" id="langBtn_BOTH" class="lang-btn active" onclick="setQuestionLang('BOTH')">EN + हिंदी</button>
           <button type="button" id="langBtn_EN" class="lang-btn" onclick="setQuestionLang('EN')">English</button>
@@ -1672,6 +1833,13 @@
               </label>
             </div>
 
+            <div style="margin-top:8px; padding:10px 12px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; display:flex; align-items:flex-start; gap:9px;">
+              <input type="checkbox" id="admShowOnHome" checked style="margin-top:3px; transform:scale(1.15); accent-color:#1e40af;">
+              <label for="admShowOnHome" style="font-size:13px; color:#1e293b; cursor:pointer; line-height:1.45;">
+                <strong>📢 Show this test on Home Page &amp; Notify Trainees</strong> (Keep checked to display live countdown on Home Page and send new-test alerts to trainees; uncheck to make it <strong>Link-Only / Hidden from Home Page</strong>.)
+              </label>
+            </div>
+
             <div class="field-group" style="margin-top:8px;">
               <label class="field-label" for="admBaseUrl">Hosted Portal Base URL (Auto-detected)</label>
               <input type="text" id="admBaseUrl" placeholder="https://erdeepakkyadav.github.io/RRB-TRAINING-Bits/">
@@ -1681,7 +1849,7 @@
             <button type="button" class="btn btn-green" onclick="generateScheduledExamLink()">Generate Uniform Exam Link</button>
 
             <div id="generatedLinkBox" class="link-output-box hidden">
-              <div style="font-weight:700; color:#14532d; font-size:14.5px;">✅ Exam Link Ready (Uniform Random Paper for All Candidates • Fixed Window • Sync Auto-Submit)</div>
+              <div id="genLinkStatusHdr" style="font-weight:700; color:#14532d; font-size:14.5px;">✅ Exam Link Ready (Uniform Random Paper for All Candidates • Fixed Window • Sync Auto-Submit)</div>
               <div id="genUrlText" class="link-url-box"></div>
               <div class="btn-row" style="margin-top:0;">
                 <button type="button" class="btn" style="margin-top:0; padding:10px; font-size:13.5px;" onclick="copyGenLink()">Copy Exam Link</button>
@@ -2021,6 +2189,21 @@
     </div>
   </div>
 
+  <!-- LIVE TEST NOTIFICATIONS MODAL -->
+  <div id="notifModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 class="modal-title" style="margin:0;">🔔 Live Test Notifications</h3>
+        <button type="button" class="tbl-btn" style="margin:0;" onclick="checkLiveNewTestsForAlerts(true)">🔄 Refresh</button>
+      </div>
+      <div id="notifPermBar" class="notif-perm-bar"></div>
+      <div id="notifModalList" class="detail-list" style="max-height:300px; padding:8px; background:#f8fafc;"></div>
+      <div class="modal-btns single">
+        <button type="button" class="modal-btn confirm-blue" onclick="closeNotifModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CUSTOM IN-PAGE CONFIRM/ALERT MODAL (100% iOS & Android Safe) -->
   <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
@@ -2199,6 +2382,7 @@
       closeModal();
       closeAdminPinModal();
       closeInstResetPwdModal();
+      closeNotifModal();
       closeCandDetailModal();
 
       ["setExamScreen", "overallScreen", "waitingScreen", "schedExamScreen", "schedResultScreen", "adminScreen"].forEach(id => {
@@ -2340,6 +2524,67 @@
     let lastGenWaInvite = "";
 
     // ==================== UTILITY HELPERS ====================
+    function isValidAns(v) {
+      if (v === undefined || v === null || v === "" || typeof v === "boolean") return false;
+      const n = Number(v);
+      return Number.isInteger(n) && n >= 0 && n <= 3;
+    }
+
+    function sanitizeAnswersMap(raw) {
+      const out = {};
+      if (!raw || typeof raw !== "object") return out;
+      if (Array.isArray(raw)) {
+        raw.forEach((val, idx) => {
+          if (isValidAns(val)) out[idx] = Number(val);
+        });
+      } else {
+        Object.entries(raw).forEach(([k, val]) => {
+          if (!isValidAns(val)) return;
+          const normKey = String(k).startsWith("q_") ? String(k).slice(2) : String(k);
+          const idxNum = Number(normKey);
+          if (Number.isInteger(idxNum) && idxNum >= 0) out[idxNum] = Number(val);
+        });
+      }
+      return out;
+    }
+
+    function sanitizeMarkMap(raw) {
+      const out = {};
+      if (!raw || typeof raw !== "object") return out;
+      if (Array.isArray(raw)) {
+        raw.forEach((val, idx) => {
+          if (val === true) out[idx] = true;
+        });
+      } else {
+        Object.entries(raw).forEach(([k, val]) => {
+          if (val !== true) return;
+          const normKey = String(k).startsWith("q_") ? String(k).slice(2) : String(k);
+          const idxNum = Number(normKey);
+          if (Number.isInteger(idxNum) && idxNum >= 0) out[idxNum] = true;
+        });
+      }
+      return out;
+    }
+
+    // Prefix keys with "q_" before saving to Firebase so Firebase NEVER coerces numeric keys into null-padded sparse arrays!
+    function encodeAnswersForCloud(ansMap) {
+      const clean = sanitizeAnswersMap(ansMap);
+      const out = {};
+      Object.entries(clean).forEach(([k, v]) => { out["q_" + k] = v; });
+      return out;
+    }
+
+    function encodeMarksForCloud(markMap) {
+      const clean = sanitizeMarkMap(markMap);
+      const out = {};
+      Object.entries(clean).forEach(([k, v]) => { if (v === true) out["q_" + k] = true; });
+      return out;
+    }
+
+    function countSchedAnswered() {
+      return Object.values(schedUserAnswers || {}).filter(isValidAns).length;
+    }
+
     function getCleanDbUrl() {
       return (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
     }
@@ -2651,6 +2896,7 @@
       renderHomeTraineeHistory();
       homeSchedRenderedSig = "";
       renderHomeScheduledExams();
+      updateNotifBellBadge();
     }
 
     async function fetchTraineeHistoryFromCloud(cmsId) {
@@ -2695,9 +2941,10 @@
             const fk = sanitizeKey(sess.examId || "EXAM");
             const qs = Array.isArray(sess.qIndices) ? sess.qIndices : [];
             let c = 0, w = 0, sk = 0;
+            const cleanSessAns = sanitizeAnswersMap(sess.userAnswers);
             qs.forEach((gIdx, lIdx) => {
-              const ch = (sess.userAnswers || {})[lIdx];
-              if (ch === undefined || ch === null) sk++;
+              const ch = cleanSessAns[lIdx];
+              if (!isValidAns(ch)) sk++;
               else if (QUESTIONS[gIdx] && Number(ch) === QUESTIONS[gIdx].ans) c++;
               else w++;
             });
@@ -2718,8 +2965,8 @@
                 totalQ: tot,
                 pct: Number(((c / tot) * 100).toFixed(1)),
                 qIndices: qs,
-                userAnswers: sess.userAnswers || {},
-                markedSet: sess.markedSet || {},
+                userAnswers: sanitizeAnswersMap(sess.userAnswers),
+                markedSet: sanitizeMarkMap(sess.markedSet),
                 autoSubmitted: !!sess.autoSubmitted,
                 submittedTs: sess.submitTs || sess.loginTs || 1,
                 submittedAt: sess.submitTs ? formatDateTime(sess.submitTs) : ""
@@ -2884,8 +3131,8 @@
       activeExamId = rec.examId || folderKey;
       activeExamTitle = rec.examTitle || rec.examId || folderKey;
       activeQIndices = Array.isArray(rec.qIndices) ? rec.qIndices : [];
-      schedUserAnswers = rec.userAnswers || {};
-      schedMarkedSet = rec.markedSet || {};
+      schedUserAnswers = sanitizeAnswersMap(rec.userAnswers);
+      schedMarkedSet = sanitizeMarkMap(rec.markedSet);
       schedSubmitted = true;
       schedAutoSubmitted = !!rec.autoSubmitted;
       schedRestoredFromServer = true;
@@ -2931,16 +3178,323 @@
       navigateHomeDirect();
     }
 
+    function isExamShownOnHome(ex) {
+      if (!ex) return false;
+      return ex.showOnHome !== false;
+    }
+
     function getActiveHomeScheduledExams(nowTs) {
       const now = nowTs || Date.now();
       return homeScheduledExams
-        .filter(ex => ex && ex.id && Number(ex.s) > 0 && Number(ex.e) > 0 && now < Number(ex.e))
+        .filter(ex => ex && ex.id && isExamShownOnHome(ex) && Number(ex.s) > 0 && Number(ex.e) > 0 && now < Number(ex.e))
         .sort((a, b) => {
           const aLive = now >= a.s && now < a.e;
           const bLive = now >= b.s && now < b.e;
           if (aLive !== bLive) return aLive ? -1 : 1;
           return aLive ? (a.e - b.e) : (a.s - b.s);
         });
+    }
+
+    // ==================== LIVE NEW TEST NOTIFICATIONS (IN-PORTAL + BROWSER) ====================
+    const SEEN_NOTIFS_KEY = "rrb_alp_2026_seen_notifs_v1";
+    let globalNotifWatcher = null;
+    let activeToastExamId = null;
+    let toastAutoHideTimer = null;
+    let notifBaselineLoaded = false;
+
+    function getSeenNotifsMap() {
+      try { return JSON.parse(localStorage.getItem(SEEN_NOTIFS_KEY) || "{}"); }
+      catch (e) { return {}; }
+    }
+
+    function markExamNotifSeen(examId) {
+      if (!examId) return;
+      try {
+        const m = getSeenNotifsMap();
+        m[String(examId)] = Date.now();
+        localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+
+    function playGentleNotifChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.26);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 700);
+      } catch (e) {}
+    }
+
+    function isTraineeBusyInLiveSchedExam() {
+      return !!(scheduledExam && !schedSubmitted && !document.getElementById("schedExamScreen").classList.contains("hidden"));
+    }
+
+    function isUserInsideAdminPanel() {
+      return !document.getElementById("adminScreen").classList.contains("hidden");
+    }
+
+    function updateNotifBellBadge() {
+      const badge = document.getElementById("notifCountBadge");
+      if (!badge) return;
+      const active = getActiveHomeScheduledExams(Date.now());
+      const unattempted = active.filter(ex => !traineeAttemptedByExam[sanitizeKey(ex.id)]);
+      if (unattempted.length > 0) {
+        badge.textContent = unattempted.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function showLiveNotifToast(ex) {
+      if (!ex || !ex.id) return;
+      if (isTraineeBusyInLiveSchedExam() || isUserInsideAdminPanel()) return;
+      const now = Date.now();
+      if (now >= Number(ex.e)) return;
+      const isLive = now >= Number(ex.s) && now < Number(ex.e);
+
+      activeToastExamId = ex.id;
+      document.getElementById("lntKicker").textContent = isLive
+        ? "🔔 LIVE NEW TEST STARTED NOW!"
+        : "🔔 NEW SCHEDULED TEST ANNOUNCED!";
+      document.getElementById("lntTitle").textContent = ex.t || "Scheduled CBT Examination";
+
+      const parts = [
+        (ex.batchName || ex.bn) ? `Batch: ${ex.batchName || ex.bn}` : "",
+        (ex.testNo || ex.tn) ? `Test: ${ex.testNo || ex.tn}` : "",
+        `${ex.n} Qs • ${ex.m} Mins`,
+        `${formatDateOnly(ex.s)} (${formatTimeOnly(ex.s)} – ${formatTimeOnly(ex.e)})`
+      ].filter(Boolean);
+      document.getElementById("lntMeta").textContent = parts.join(" • ");
+      document.getElementById("lntJoinBtn").textContent = isLive ? "🚀 Join Live Exam →" : "⏳ Enter Waiting Room →";
+      document.getElementById("liveNotifToast").classList.remove("hidden");
+
+      clearTimeout(toastAutoHideTimer);
+      toastAutoHideTimer = setTimeout(() => {
+        const el = document.getElementById("liveNotifToast");
+        if (el) el.classList.add("hidden");
+      }, 18000);
+    }
+
+    function dismissLiveNotifToast() {
+      if (activeToastExamId) markExamNotifSeen(activeToastExamId);
+      activeToastExamId = null;
+      clearTimeout(toastAutoHideTimer);
+      document.getElementById("liveNotifToast").classList.add("hidden");
+    }
+
+    function joinFromLiveNotifToast() {
+      const targetId = activeToastExamId;
+      dismissLiveNotifToast();
+      if (targetId) openTestFromNotification(targetId);
+    }
+
+    function fireBrowserSystemNotification(ex) {
+      if (typeof window.Notification === "undefined") return;
+      if (Notification.permission !== "granted") return;
+      try {
+        const now = Date.now();
+        const isLive = now >= Number(ex.s) && now < Number(ex.e);
+        const title = isLive ? `🟢 LIVE TEST: ${ex.t || "CBT Exam"}` : `🔔 New CBT Test: ${ex.t || "Scheduled Exam"}`;
+        const bn = ex.batchName || ex.bn || "";
+        const body = `${bn ? bn + " • " : ""}${ex.n} Qs (${ex.m} Mins) • ${formatTimeOnly(ex.s)} – ${formatTimeOnly(ex.e)}`;
+        const n = new Notification(title, { body: body, tag: "rrb_cbt_" + ex.id });
+        n.onclick = function () {
+          try { window.focus(); } catch (e) {}
+          openTestFromNotification(ex.id);
+          try { n.close(); } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function processIncomingTestsForAlerts(loadedList, isBackgroundPoll) {
+      const now = Date.now();
+      const visibleActive = loadedList
+        .filter(ex => ex && ex.id && isExamShownOnHome(ex) && Number(ex.s) > 0 && Number(ex.e) > 0 && now < Number(ex.e))
+        .sort((a, b) => (b.createdTs || b.s || 0) - (a.createdTs || a.s || 0));
+
+      updateNotifBellBadge();
+
+      if (isTraineeBusyInLiveSchedExam() || isUserInsideAdminPanel()) return;
+
+      const seenMap = getSeenNotifsMap();
+      const unseenCandidates = visibleActive.filter(ex => {
+        if (seenMap[String(ex.id)]) return false;
+        if (traineeAttemptedByExam[sanitizeKey(ex.id)]) return false;
+        if (scheduledExam && scheduledExam.id === ex.id) return false;
+        return true;
+      });
+
+      if (unseenCandidates.length > 0) {
+        const newest = unseenCandidates[0];
+        // Alert immediately for newly created live/scheduled tests (both on arrival & during background polling)
+        showLiveNotifToast(newest);
+        if (isBackgroundPoll) {
+          playGentleNotifChime();
+          fireBrowserSystemNotification(newest);
+        }
+        // Mark seen after notifying so we don't re-pop the same exam every 20 seconds
+        unseenCandidates.forEach(ex => markExamNotifSeen(ex.id));
+      }
+      notifBaselineLoaded = true;
+    }
+
+    async function checkLiveNewTestsForAlerts(isManual) {
+      const base = getCleanDbUrl();
+      let loaded = [];
+      let fetched = false;
+      if (base) {
+        try {
+          const resp = await fetch(`${base}/exams.json?t=${Date.now()}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            fetched = true;
+            if (data && typeof data === "object") {
+              loaded = Object.values(data).filter(x => x && x.id && x.s && x.e);
+              try { localStorage.setItem(LOCAL_EXAMS_KEY, JSON.stringify(data)); } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      }
+      if (!fetched) {
+        try {
+          const localMap = JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}");
+          loaded = Object.values(localMap).filter(x => x && x.id && x.s && x.e);
+        } catch (e) {}
+      }
+
+      homeScheduledExams = loaded;
+      if (!scheduledExam && !document.getElementById("startScreen").classList.contains("hidden")) {
+        renderHomeScheduledExams();
+      }
+      processIncomingTestsForAlerts(loaded, notifBaselineLoaded && !isManual);
+      if (!document.getElementById("notifModal").classList.contains("hidden")) {
+        renderNotifModalContent();
+      }
+    }
+
+    function startGlobalNewTestWatcher() {
+      clearInterval(globalNotifWatcher);
+      globalNotifWatcher = setInterval(() => {
+        checkLiveNewTestsForAlerts(false);
+      }, 20000);
+    }
+
+    function openNotifModal() {
+      renderNotifModalContent();
+      document.getElementById("notifModal").classList.remove("hidden");
+      checkLiveNewTestsForAlerts(true);
+    }
+
+    function closeNotifModal() {
+      document.getElementById("notifModal").classList.add("hidden");
+    }
+
+    async function requestBrowserNotifPermission() {
+      if (typeof window.Notification === "undefined") {
+        renderNotifModalContent();
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        renderNotifModalContent();
+        if (res === "granted") {
+          playGentleNotifChime();
+          try {
+            new Notification("🔔 RRB ALP CBT Alerts Enabled", {
+              body: "You will now receive instant alerts whenever a new live test is created."
+            });
+          } catch (e) {}
+        }
+      } catch (e) {
+        renderNotifModalContent();
+      }
+    }
+
+    function renderNotifModalContent() {
+      const permBar = document.getElementById("notifPermBar");
+      const listEl = document.getElementById("notifModalList");
+      if (!permBar || !listEl) return;
+
+      if (typeof window.Notification === "undefined") {
+        permBar.innerHTML = `<span>🔔 <b>In-Portal Live Alerts Active</b> (Automatic pop-up alert whenever a new live test is published).</span>`;
+      } else if (Notification.permission === "granted") {
+        permBar.innerHTML = `<span>✅ <b>Browser + In-Portal Alerts Active</b> — You will be notified immediately when a new live test is created.</span>`;
+      } else if (Notification.permission === "denied") {
+        permBar.innerHTML = `<span>🔕 Browser notifications blocked in settings. <b>In-Portal Live Alerts</b> are still active while portal is open.</span>`;
+      } else {
+        permBar.innerHTML = `
+          <span>🔔 Turn on browser alerts for instant new test pop-ups:</span>
+          <button type="button" class="tbl-btn" style="margin:0; background:#1e40af; color:#fff;" onclick="requestBrowserNotifPermission()">Enable Browser Alerts</button>`;
+      }
+
+      const now = Date.now();
+      const active = getActiveHomeScheduledExams(now);
+      if (active.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#64748b;padding:18px;font-size:13px;">No live or upcoming public tests right now.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = active.map(ex => {
+        const isLive = now >= Number(ex.s) && now < Number(ex.e);
+        const fk = sanitizeKey(ex.id);
+        const safeId = escapeHtml(ex.id).replace(/'/g, "");
+        const attRec = traineeAttemptedByExam[fk];
+        const remSec = Math.max(0, Math.ceil(((isLive ? ex.e : ex.s) - now) / 1000));
+        const bn = ex.batchName || ex.bn || "";
+        const tn = ex.testNo || ex.tn || "";
+        const sub = [bn ? `Batch: ${escapeHtml(bn)}` : "", tn ? `Test: ${escapeHtml(tn)}` : "", `${ex.n} Qs • ${ex.m}m`].filter(Boolean).join(" • ");
+
+        const btnHtml = attRec
+          ? `<button type="button" class="tbl-btn" style="margin:0;" onclick="closeNotifModal(); viewPastScheduledScorecard('${fk}')">📋 Scorecard (${attRec.correct}/${attRec.totalQ})</button>`
+          : `<button type="button" class="tbl-btn" style="margin:0; background:${isLive ? "#15803d" : "#1e40af"}; border-color:${isLive ? "#15803d" : "#1e40af"}; color:#fff;" onclick="openTestFromNotification('${safeId}')">${isLive ? "🚀 Join Live →" : "⏳ Open →"}</button>`;
+
+        return `<div class="pa-row" style="margin-top:0; margin-bottom:7px;">
+          <div>
+            <div class="pa-title">${escapeHtml(ex.t || "Scheduled Exam")} ${attRec ? `<span class="attempt-pill-done">✓ Attempted</span>` : `<span class="hsb-status-pill ${isLive ? "live" : "upcoming"}" style="font-size:10px;padding:1px 7px;">${isLive ? "🟢 LIVE" : "⏳ UPCOMING"}</span>`}</div>
+            <div class="pa-sub">${sub}<br>${isLive ? "Ends in" : "Starts in"}: <b>${formatCountdownDetailed(remSec)}</b> (${formatTimeOnly(ex.s)} – ${formatTimeOnly(ex.e)})</div>
+          </div>
+          ${btnHtml}
+        </div>`;
+      }).join("");
+    }
+
+    function openTestFromNotification(examId) {
+      closeNotifModal();
+      const ex = homeScheduledExams.find(x => x && x.id === examId);
+      if (!ex) return;
+
+      // Save any active 17-set session cleanly before switching to the live scheduled exam
+      const inSetMode = !scheduledExam && !document.getElementById("setExamScreen").classList.contains("hidden");
+      if (inSetMode) {
+        saveSetWiseState();
+        clearInterval(swTicker);
+      }
+
+      clearInterval(schedTicker);
+      clearInterval(waitingTicker);
+      ["setExamScreen", "overallScreen", "waitingScreen", "schedExamScreen", "schedResultScreen", "adminScreen"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById("setStickyBar").classList.add("hidden");
+      document.getElementById("schedStickyBar").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+
+      openScheduledExamFromHome(examId);
     }
 
     async function loadHomeScheduledExams(forceRerender) {
@@ -2975,6 +3529,7 @@
       homeScheduledExams = loaded;
       if (forceRerender) homeSchedRenderedSig = "";
       renderHomeScheduledExams();
+      processIncomingTestsForAlerts(loaded, notifBaselineLoaded && !forceRerender);
       startHomeScheduledTickers();
     }
 
@@ -3203,9 +3758,11 @@
       if (scheduledExam) {
         clearInterval(lobbyTicker);
         lobbyTicker = setInterval(updateLobbyStatus, 1000);
+        checkLiveNewTestsForAlerts(true);
       } else {
         loadHomeScheduledExams(true);
       }
+      startGlobalNewTestWatcher();
       checkHomeTraineeHistoryNow(false);
     }
 
@@ -3265,8 +3822,8 @@
           swExamStarted,
           swFinalSubmitted,
           currentSetIdx,
-          swUserAnswers,
-          swMarkedSet,
+          swUserAnswers: sanitizeAnswersMap(swUserAnswers),
+          swMarkedSet: sanitizeMarkMap(swMarkedSet),
           setStates,
           swLegacyBreakdown,
           updatedTs: swUpdatedTs
@@ -3334,8 +3891,8 @@
         swExamStarted = !!src.swExamStarted;
         swFinalSubmitted = !!src.swFinalSubmitted;
         currentSetIdx = (src.currentSetIdx !== undefined && src.currentSetIdx >= 0 && src.currentSetIdx < SETS.length) ? src.currentSetIdx : 0;
-        swUserAnswers = src.swUserAnswers ? { ...src.swUserAnswers } : {};
-        swMarkedSet = src.swMarkedSet ? { ...src.swMarkedSet } : {};
+        swUserAnswers = sanitizeAnswersMap(src.swUserAnswers);
+        swMarkedSet = sanitizeMarkMap(src.swMarkedSet);
         swLegacyBreakdown = src.swLegacyBreakdown ? { ...src.swLegacyBreakdown } : {};
         if (Array.isArray(src.setStates) && src.setStates.length === SETS.length) {
           setStates = src.setStates.map(x => ({
@@ -3356,9 +3913,10 @@
             if (lst && lst.submitted && !setStates[idx].submitted) {
               setStates[idx] = { ...lst };
               const s = SETS[idx];
+              const cleanLocalAns = sanitizeAnswersMap(localV6.swUserAnswers);
               for (let i = s.start; i <= s.end; i++) {
-                if (localV6.swUserAnswers && localV6.swUserAnswers[i] !== undefined) {
-                  swUserAnswers[i] = localV6.swUserAnswers[i];
+                if (isValidAns(cleanLocalAns[i])) {
+                  swUserAnswers[i] = cleanLocalAns[i];
                 }
               }
             }
@@ -3372,9 +3930,10 @@
             if (cst && cst.submitted && !setStates[idx].submitted) {
               setStates[idx] = { ...cst };
               const s = SETS[idx];
+              const cleanCloudAns = sanitizeAnswersMap(cloudRec.swUserAnswers);
               for (let i = s.start; i <= s.end; i++) {
-                if (cloudRec.swUserAnswers && cloudRec.swUserAnswers[i] !== undefined) {
-                  swUserAnswers[i] = cloudRec.swUserAnswers[i];
+                if (isValidAns(cleanCloudAns[i])) {
+                  swUserAnswers[i] = cleanCloudAns[i];
                 }
               }
               restoredSource = "Server & Device";
@@ -3425,7 +3984,7 @@
               let ansCnt = 0;
               if (localV5.swUserAnswers) {
                 for (let i = idx * 40; i < (idx + 1) * 40; i++) {
-                  if (localV5.swUserAnswers[i] !== undefined) ansCnt++;
+                  if (isValidAns(localV5.swUserAnswers[i])) ansCnt++;
                 }
               }
               swLegacyBreakdown[String(s.id)] = {
@@ -3478,7 +4037,7 @@
       const s = SETS[sIdx];
       let c = 0;
       for (let i = s.start; i <= s.end; i++) {
-        if (swUserAnswers[i] !== undefined && swUserAnswers[i] !== null) c++;
+        if (isValidAns(swUserAnswers[i])) c++;
       }
       return c;
     }
@@ -3488,7 +4047,7 @@
       let correct = 0, wrong = 0, skipped = 0, hasAnyAns = false;
       for (let i = s.start; i <= s.end; i++) {
         const chosen = swUserAnswers[i];
-        if (chosen === undefined || chosen === null) skipped++;
+        if (!isValidAns(chosen)) skipped++;
         else {
           hasAnyAns = true;
           if (Number(chosen) === QUESTIONS[i].ans) correct++;
@@ -3596,7 +4155,7 @@
         pBtn.id = "spal_" + i;
         pBtn.textContent = i - s.start + 1;
         if (swMarkedSet[i]) pBtn.classList.add("marked");
-        else if (swUserAnswers[i] !== undefined) pBtn.classList.add("answered");
+        else if (isValidAns(swUserAnswers[i])) pBtn.classList.add("answered");
         pBtn.onclick = () => safeScroll(document.getElementById("sqcard_" + i), "center");
         frag.appendChild(pBtn);
       }
@@ -3658,16 +4217,17 @@
         const localNo = idx - s.start + 1;
         const item = QUESTIONS[idx];
         const card = document.createElement("div");
-        card.className = "card card-q" + (swMarkedSet[idx] ? " q-marked" : (swUserAnswers[idx] !== undefined ? " q-answered" : ""));
+        card.className = "card card-q" + (swMarkedSet[idx] ? " q-marked" : (isValidAns(swUserAnswers[idx]) ? " q-answered" : ""));
         card.id = "sqcard_" + idx;
 
         const chosen = swUserAnswers[idx];
+        const hasChosen = isValidAns(chosen);
         let optsHtml = "";
         item.opts.forEach((opt, oIdx) => {
-          const isSel = chosen !== undefined && Number(chosen) === oIdx;
+          const isSel = hasChosen && Number(chosen) === oIdx;
           optsHtml += `
             <label class="opt ${isSel ? 'selected' : ''}" id="sopt_${idx}_${oIdx}">
-              <input type="radio" name="sq_${idx}" value="${oIdx}" ${isSel ? 'checked' : ''} onchange="selectSetOption(${idx}, ${oIdx})">
+              <input type="radio" autocomplete="off" name="sq_${idx}" value="${oIdx}" ${isSel ? 'checked' : ''} onchange="selectSetOption(${idx}, ${oIdx})">
               <span>${renderOptionLabelHtml(opt)}</span>
             </label>
           `;
@@ -3744,13 +4304,13 @@
       if (btn) {
         btn.classList.remove("answered", "marked");
         if (swMarkedSet[gIdx]) btn.classList.add("marked");
-        else if (swUserAnswers[gIdx] !== undefined) btn.classList.add("answered");
+        else if (isValidAns(swUserAnswers[gIdx])) btn.classList.add("answered");
       }
       const card = document.getElementById("sqcard_" + gIdx);
       if (card) {
         card.classList.remove("q-answered", "q-marked");
         if (swMarkedSet[gIdx]) card.classList.add("q-marked");
-        else if (swUserAnswers[gIdx] !== undefined) card.classList.add("q-answered");
+        else if (isValidAns(swUserAnswers[gIdx])) card.classList.add("q-answered");
       }
     }
 
@@ -3941,7 +4501,7 @@
         const localNo = idx - s.start + 1;
         const item = QUESTIONS[idx];
         const chosen = swUserAnswers[idx];
-        const hasAns = chosen !== undefined && chosen !== null;
+        const hasAns = isValidAns(chosen);
         const statusType = !hasAns ? "skip" : (Number(chosen) === item.ans ? "ok" : "wrong");
         if (type !== "all" && statusType !== type) continue;
         shown++;
@@ -4115,8 +4675,8 @@
         swExamStarted: swExamStarted,
         swFinalSubmitted: swFinalSubmitted,
         currentSetIdx: currentSetIdx,
-        swUserAnswers: swUserAnswers,
-        swMarkedSet: swMarkedSet,
+        swUserAnswers: encodeAnswersForCloud(swUserAnswers),
+        swMarkedSet: encodeMarksForCloud(swMarkedSet),
         setStates: setStates,
         swLegacyBreakdown: swLegacyBreakdown,
         autoSubmitted: !!isAuto,
@@ -4152,8 +4712,8 @@
           submitTs: schedSubmitTs,
           personalEndTs: schedPersonalEndTs,
           remainingSec: Math.max(0, schedRemainingSec),
-          userAnswers: schedUserAnswers,
-          markedSet: schedMarkedSet,
+          userAnswers: sanitizeAnswersMap(schedUserAnswers),
+          markedSet: sanitizeMarkMap(schedMarkedSet),
           submitted: schedSubmitted,
           autoSubmitted: schedAutoSubmitted
         };
@@ -4206,8 +4766,8 @@
             schedLoginTs = saved.loginTs || Date.now();
             schedStartActualTs = saved.startActualTs || Math.max(scheduledExam.s, schedLoginTs);
             schedSubmitTs = saved.submitTs || scheduledExam.e;
-            schedUserAnswers = saved.userAnswers || {};
-            schedMarkedSet = saved.markedSet || {};
+            schedUserAnswers = sanitizeAnswersMap(saved.userAnswers);
+            schedMarkedSet = sanitizeMarkMap(saved.markedSet);
             schedSubmitted = true;
             schedAutoSubmitted = !!saved.autoSubmitted;
             schedRemainingSec = 0;
@@ -4226,8 +4786,8 @@
         candidate = { ...profile };
         activeExamTitle = cloudRec.examTitle || scheduledExam.t;
         activeQIndices = Array.isArray(cloudRec.qIndices) ? cloudRec.qIndices : [];
-        schedUserAnswers = cloudRec.userAnswers || {};
-        schedMarkedSet = cloudRec.markedSet || {};
+        schedUserAnswers = sanitizeAnswersMap(cloudRec.userAnswers);
+        schedMarkedSet = sanitizeMarkMap(cloudRec.markedSet);
         schedLoginTs = cloudRec.loginTs || cloudRec.submittedTs || scheduledExam.s;
         schedStartActualTs = cloudRec.startActualTs || scheduledExam.s;
         schedSubmitTs = cloudRec.submitTs || cloudRec.submittedTs || scheduledExam.e;
@@ -4333,8 +4893,8 @@
           schedStartActualTs = saved.startActualTs || Math.max(scheduledExam.s, schedLoginTs);
           schedSubmitTs = saved.submitTs || null;
           schedPersonalEndTs = scheduledExam.e;
-          schedUserAnswers = saved.userAnswers || {};
-          schedMarkedSet = saved.markedSet || {};
+          schedUserAnswers = sanitizeAnswersMap(saved.userAnswers);
+          schedMarkedSet = sanitizeMarkMap(saved.markedSet);
           schedSubmitted = !!saved.submitted;
           schedAutoSubmitted = !!saved.autoSubmitted;
 
@@ -4436,21 +4996,22 @@
         pBtn.id = "rpal_" + lIdx;
         pBtn.textContent = lIdx + 1;
         if (schedMarkedSet[lIdx]) pBtn.classList.add("marked");
-        else if (schedUserAnswers[lIdx] !== undefined) pBtn.classList.add("answered");
+        else if (isValidAns(schedUserAnswers[lIdx])) pBtn.classList.add("answered");
         pBtn.onclick = () => safeScroll(document.getElementById("rqcard_" + lIdx), "center");
         palFrag.appendChild(pBtn);
 
         const card = document.createElement("div");
-        card.className = "card card-q" + (schedMarkedSet[lIdx] ? " q-marked" : (schedUserAnswers[lIdx] !== undefined ? " q-answered" : ""));
+        card.className = "card card-q" + (schedMarkedSet[lIdx] ? " q-marked" : (isValidAns(schedUserAnswers[lIdx]) ? " q-answered" : ""));
         card.id = "rqcard_" + lIdx;
 
         const chosen = schedUserAnswers[lIdx];
+        const hasChosen = isValidAns(chosen);
         let optsHtml = "";
         item.opts.forEach((opt, oIdx) => {
-          const isSel = chosen !== undefined && Number(chosen) === oIdx;
+          const isSel = hasChosen && Number(chosen) === oIdx;
           optsHtml += `
             <label class="opt ${isSel ? 'selected' : ''}" id="ropt_${lIdx}_${oIdx}">
-              <input type="radio" name="rq_${lIdx}" value="${oIdx}" ${isSel ? 'checked' : ''} onchange="selectSchedOption(${lIdx}, ${oIdx})">
+              <input type="radio" autocomplete="off" name="rq_${lIdx}" value="${oIdx}" ${isSel ? 'checked' : ''} onchange="selectSchedOption(${lIdx}, ${oIdx})">
               <span>${renderOptionLabelHtml(opt)}</span>
             </label>
           `;
@@ -4482,7 +5043,7 @@
     }
 
     function updateSchedProgressBar() {
-      const cnt = Object.keys(schedUserAnswers).length;
+      const cnt = countSchedAnswered();
       const tot = Math.max(1, activeQIndices.length);
       document.getElementById("ansCount").textContent = cnt;
       const fill = document.getElementById("schedProgFill");
@@ -4494,13 +5055,13 @@
       if (btn) {
         btn.classList.remove("answered", "marked");
         if (schedMarkedSet[lIdx]) btn.classList.add("marked");
-        else if (schedUserAnswers[lIdx] !== undefined) btn.classList.add("answered");
+        else if (isValidAns(schedUserAnswers[lIdx])) btn.classList.add("answered");
       }
       const card = document.getElementById("rqcard_" + lIdx);
       if (card) {
         card.classList.remove("q-answered", "q-marked");
         if (schedMarkedSet[lIdx]) card.classList.add("q-marked");
-        else if (schedUserAnswers[lIdx] !== undefined) card.classList.add("q-answered");
+        else if (isValidAns(schedUserAnswers[lIdx])) card.classList.add("q-answered");
       }
     }
 
@@ -4575,14 +5136,14 @@
         updateWaitingCountdownTick();
       } else if (scheduledExam && !document.getElementById("schedExamScreen").classList.contains("hidden") && !schedSubmitted) {
         syncSchedClockTick();
-      } else if (!scheduledExam && !document.getElementById("startScreen").classList.contains("hidden")) {
-        loadHomeScheduledExams(false);
+      } else {
+        checkLiveNewTestsForAlerts(false);
       }
     });
 
     function confirmSubmitSchedExam() {
       if (schedSubmitted) return;
-      const ans = Object.keys(schedUserAnswers).length;
+      const ans = countSchedAnswered();
       const total = activeQIndices.length;
       const unans = total - ans;
       const msg = unans > 0
@@ -4628,7 +5189,7 @@
       let correct = 0, wrong = 0, skipped = 0;
       activeQIndices.forEach((gIdx, lIdx) => {
         const chosen = schedUserAnswers[lIdx];
-        if (chosen === undefined || chosen === null) skipped++;
+        if (!isValidAns(chosen)) skipped++;
         else if (QUESTIONS[gIdx] && Number(chosen) === QUESTIONS[gIdx].ans) correct++;
         else wrong++;
       });
@@ -4701,7 +5262,7 @@
       activeQIndices.forEach((gIdx, lIdx) => {
         const item = QUESTIONS[gIdx];
         const chosen = schedUserAnswers[lIdx];
-        const hasAns = chosen !== undefined && chosen !== null;
+        const hasAns = isValidAns(chosen);
         const statusType = !hasAns ? "skip" : (Number(chosen) === item.ans ? "ok" : "wrong");
         if (type !== "all" && statusType !== type) return;
         shown++;
@@ -4771,8 +5332,8 @@
         pct: Number(st.pct),
         timeUsedSec: st.timeUsedSec,
         qIndices: activeQIndices,
-        userAnswers: schedUserAnswers,
-        markedSet: schedMarkedSet,
+        userAnswers: encodeAnswersForCloud(schedUserAnswers),
+        markedSet: encodeMarksForCloud(schedMarkedSet),
         loginTs: schedLoginTs,
         startActualTs: schedStartActualTs,
         submitTs: schedSubmitTs || Date.now(),
@@ -5714,12 +6275,14 @@
       const creatorId = currentAuthUser ? currentAuthUser.id : "ADMIN";
       const creatorName = currentAuthUser ? currentAuthUser.name : "Admin";
       const creatorRole = currentAuthUser ? currentAuthUser.role : "admin";
+      const showOnHome = document.getElementById("admShowOnHome") ? !!document.getElementById("admShowOnHome").checked : true;
       const examRecord = {
         ...payload,
         batchName: batchName,
         testNo: testNo,
         examDate: formatDateOnly(sTs),
         examTime: formatWindowTimeStr(sTs, eTs, mins),
+        showOnHome: showOnHome,
         createdBy: creatorId,
         createdByName: creatorName,
         createdByRole: creatorRole,
@@ -5754,6 +6317,12 @@
         `👉 *Open Exam Link:*\n${fullLink}\n\n` +
         `_Keep your CMS ID, Division, Designation, Course & Email ready._`;
 
+      const statusHdrEl = document.getElementById("genLinkStatusHdr");
+      if (statusHdrEl) {
+        statusHdrEl.textContent = showOnHome
+          ? "✅ Exam Link Ready • 📢 Visible on Home Page & Live Alerts Sent to Trainees"
+          : "✅ Exam Link Ready • 🔒 Link-Only (Hidden from Home Page & Public Alerts)";
+      }
       document.getElementById("genUrlText").textContent = fullLink;
       document.getElementById("genCopyToast").textContent = "";
       document.getElementById("generatedLinkBox").classList.remove("hidden");
@@ -6003,11 +6572,12 @@
         return `<tr>
           <td><b>${escapeHtml(ex.t)}</b>${subTags ? `<br><span style="font-size:11px;color:#0f172a;font-weight:600;">${subTags}</span>` : ""}<br><span style="font-size:11px;color:#64748b;">${formatDateOnly(ex.s)} • ${formatWindowTimeStr(ex.s, ex.e, ex.m)}</span><br><span style="font-size:11px;color:#1d4ed8;font-weight:700;">👥 ${cnt} Trainee(s)</span>${creatorTag}</td>
           <td><b>${ex.n}Q</b> • ${ex.m}m<br><span style="font-size:11px;color:#64748b;">${escapeHtml(getPoolLabel(ex.p))}</span></td>
-          <td>${badge}</td>
+          <td>${badge}<br><span class="vis-pill ${isExamShownOnHome(ex) ? "on" : "off"}">${isExamShownOnHome(ex) ? "🏠 Home: ON" : "🔒 Link Only"}</span></td>
           <td style="white-space:nowrap;">
             <button type="button" class="tbl-btn" onclick="copySavedExamLink('${safeId}')">Copy Link</button>
             <button type="button" class="tbl-btn" onclick="viewScheduledExamPaper('${safeId}')">👁 Paper</button>
             <button type="button" class="tbl-btn" onclick="openTestFolder('${safeFk}', true)">📂 Open (${cnt})</button><br>
+            <button type="button" class="tbl-btn" style="${isExamShownOnHome(ex) ? "border-color:#64748b;background:#f1f5f9;color:#334155;" : "border-color:#15803d;background:#dcfce7;color:#166534;"}" onclick="toggleExamShowOnHome('${safeId}')">${isExamShownOnHome(ex) ? "🙈 Hide Home" : "📢 Show Home"}</button>
             <button type="button" class="tbl-btn" style="border-color:#15803d;background:#dcfce7;color:#166534;" onclick="exportTestCSVByFolder('${safeFk}')">📥 CSV</button>
             <button type="button" class="tbl-btn del" onclick="confirmDeleteExam('${safeId}')">Del Link</button>
           </td>
@@ -6220,6 +6790,33 @@
       document.getElementById("generatedLinkBox").classList.remove("hidden");
       copyTextHelper(ex.link, "genCopyToast");
       safeScroll(document.getElementById("generatedLinkBox"), "center");
+    }
+
+    async function toggleExamShowOnHome(examId) {
+      const ex = adminCreatedExams.find(x => x && x.id === examId);
+      if (!ex || !isExamVisibleToCurrentUser(ex)) return;
+      const nextVal = !isExamShownOnHome(ex);
+      const updated = { ...ex, showOnHome: nextVal };
+
+      try {
+        const map = JSON.parse(localStorage.getItem(LOCAL_EXAMS_KEY) || "{}");
+        map[examId] = updated;
+        localStorage.setItem(LOCAL_EXAMS_KEY, JSON.stringify(map));
+      } catch (e) {}
+
+      const base = getCleanDbUrl();
+      if (base) {
+        try {
+          await fetch(`${base}/exams/${encodeURIComponent(examId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updated)
+          });
+        } catch (e) {}
+      }
+
+      await refreshAdminAll();
+      if (!scheduledExam) loadHomeScheduledExams(true);
     }
 
     function confirmDeleteExam(examId) {
