@@ -1685,7 +1685,37 @@
         <div id="schedQuestionsContainer"></div>
 
         <div class="card">
-          <button type="button" class="btn btn-green" style="margin-top:0;" onclick="confirmSubmitSchedExam()">Submit Exam &amp; View Result</button>
+          <button type="button" class="btn btn-green" style="margin-top:0;" onclick="confirmSubmitSchedExam()">Submit Exam</button>
+        </div>
+      </div>
+
+      <!-- SCHEDULED EXAM POST-SUBMISSION RESULT WAITING SCREEN (LOCKED UNTIL EXAM TIME ENDS) -->
+      <div id="schedResultWaitScreen" class="hidden">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:12.5px; font-weight:800; color:#166534; background:#dcfce7; border:1.5px solid #22c55e; display:inline-block; padding:4px 13px; border-radius:16px; margin-bottom:8px;">
+            ✅ ANSWERS SUBMITTED — RESULT LOCKED UNTIL EXAM ENDS
+          </div>
+          <h2 id="rwExamTitle" style="margin:4px 0 4px; font-size:19px;">Scheduled CBT Exam</h2>
+          <div id="rwExamSub" style="font-size:13px; color:#475569; margin-bottom:8px;"></div>
+          <div id="rwSyncBadgeBox"></div>
+
+          <div class="wait-clock-box" style="background:linear-gradient(135deg, #f0fdf4, #dcfce7); border-color:#22c55e;">
+            <div style="font-size:12px; font-weight:800; color:#166534; letter-spacing:0.5px; text-transform:uppercase;">Scorecard &amp; Answer Key Unlock Automatically In</div>
+            <div id="rwCountdown" class="wait-clock" style="color:#14532d;">00:00</div>
+            <div id="rwWindowLine" style="font-size:12.5px; color:#1e293b; font-weight:700;"></div>
+          </div>
+
+          <div id="rwCandBox" class="wait-cand-box"></div>
+
+          <div class="info-strip" style="text-align:left; margin-top:12px; margin-bottom:12px;">
+            <strong>Answers Saved Safely:</strong> Your responses have been submitted and locked. To keep the live test fair for all candidates, your <strong>Scorecard &amp; Answer Key</strong> will open automatically once the scheduled exam time ends. You may stay on this screen or return to the Home Page and view your result after the closing time.
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-green" style="margin-top:0; padding:11px 12px; font-size:14px;" onclick="checkSchedResultUnlockNow()">🔄 Check Result Now</button>
+            <button type="button" class="btn btn-outline" onclick="goToHomePage()">🏠 Go to Home Page</button>
+          </div>
+          <div id="rwToast" class="toast-ok"></div>
         </div>
       </div>
 
@@ -2373,6 +2403,7 @@
       clearInterval(swTicker);
       clearInterval(schedTicker);
       clearInterval(waitingTicker);
+      clearInterval(resultWaitTicker);
       currentAuthUser = null;
       closeModal();
       closeAdminPinModal();
@@ -2380,7 +2411,7 @@
       closeNotifModal();
       closeCandDetailModal();
 
-      ["setExamScreen", "overallScreen", "waitingScreen", "schedExamScreen", "schedResultScreen", "adminScreen"].forEach(id => {
+      ["setExamScreen", "overallScreen", "waitingScreen", "schedExamScreen", "schedResultWaitScreen", "schedResultScreen", "adminScreen"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
       document.getElementById("setStickyBar").classList.add("hidden");
@@ -2499,6 +2530,9 @@
     let traineeHistoryCmsKey = "";
     let homeHistDebounce = null;
     let waitingTicker = null;
+    let resultWaitTicker = null;
+    let schedResultUnlockTs = 0;
+    let hasLockedHomeHistory = false;
     let lastSchedWaText = "";
 
     // ==================== AUTH & ADMIN/INSTRUCTOR STATE ====================
@@ -3024,6 +3058,29 @@
       return null;
     }
 
+    function getScheduledExamEndTs(examId, rec) {
+      const k = sanitizeKey(examId || "");
+      if (scheduledExam && sanitizeKey(scheduledExam.id) === k && Number(scheduledExam.e) > 0) {
+        return Number(scheduledExam.e);
+      }
+      if (rec && Number(rec.examEndTs) > 0) {
+        return Number(rec.examEndTs);
+      }
+      const matchFromList = (arr) => {
+        if (!Array.isArray(arr)) return 0;
+        const found = arr.find(ex => ex && sanitizeKey(ex.id) === k && Number(ex.e) > 0);
+        return found ? Number(found.e) : 0;
+      };
+      const fromHome = matchFromList(homeScheduledExams);
+      if (fromHome > 0) return fromHome;
+      const fromAdm = matchFromList(adminCreatedExams);
+      if (fromAdm > 0) return fromAdm;
+      if (k && sanitizeKey(activeExamId) === k && Number(schedPersonalEndTs) > 0) {
+        return Number(schedPersonalEndTs);
+      }
+      return 0;
+    }
+
     function renderHomeTraineeHistory() {
       const box = document.getElementById("homeTraineeHistoryBox");
       const listEl = document.getElementById("homeHistList");
@@ -3058,16 +3115,31 @@
           </div>`;
       }
 
+      hasLockedHomeHistory = false;
+      const nowTsHist = Date.now();
       schedRecs.forEach(r => {
         const fk = sanitizeKey(r.examFolder || r.examId);
         const safeFk = escapeHtml(fk).replace(/'/g, "");
         const title = r.examTitle || r.examId || fk;
+        const endTs = getScheduledExamEndTs(r.examId || fk, r);
+        const isLocked = endTs > 0 && nowTsHist < endTs;
+        if (isLocked) hasLockedHomeHistory = true;
         const metaLine = [
           r.batchName ? `Batch: ${escapeHtml(r.batchName)}` : "",
           r.testNo ? `Test: ${escapeHtml(r.testNo)}` : "",
           r.submittedAt ? escapeHtml(r.submittedAt) : (r.examDate ? escapeHtml(r.examDate) : "")
         ].filter(Boolean).join(" • ");
-        rowsHtml += `
+        if (isLocked) {
+          rowsHtml += `
+          <div class="pa-row" style="border-color:#fcd34d; background:#fffbeb;">
+            <div>
+              <div class="pa-title">📝 ${escapeHtml(title)} <span class="badge badge-warn">⏳ Submitted • Result Locked</span></div>
+              <div class="pa-sub">Scorecard &amp; Answer Key unlock at <b>${escapeHtml(formatTimeOnly(endTs))}</b>${metaLine ? ` • ${metaLine}` : ""}</div>
+            </div>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="viewPastScheduledScorecard('${safeFk}')">⏳ Result Countdown →</button>
+          </div>`;
+        } else {
+          rowsHtml += `
           <div class="pa-row">
             <div>
               <div class="pa-title">📝 ${escapeHtml(title)} <span class="attempt-pill-done">✓ Attempted</span></div>
@@ -3075,6 +3147,7 @@
             </div>
             <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="viewPastScheduledScorecard('${safeFk}')">View Scorecard →</button>
           </div>`;
+        }
       });
 
       if (!rowsHtml) {
@@ -3096,10 +3169,23 @@
         card.classList.add("hidden");
         return;
       }
+      const nowTsOv = Date.now();
       listEl.innerHTML = schedRecs.map(r => {
         const fk = sanitizeKey(r.examFolder || r.examId);
         const safeFk = escapeHtml(fk).replace(/'/g, "");
         const title = r.examTitle || r.examId || fk;
+        const endTs = getScheduledExamEndTs(r.examId || fk, r);
+        const isLocked = endTs > 0 && nowTsOv < endTs;
+        if (isLocked) {
+          return `
+          <div class="pa-row" style="border-color:#fcd34d; background:#fffbeb;">
+            <div>
+              <div class="pa-title">📝 ${escapeHtml(title)} <span class="badge badge-warn">⏳ Submitted • Result Locked</span></div>
+              <div class="pa-sub">Scorecard &amp; Answer Key unlock at <b>${escapeHtml(formatTimeOnly(endTs))}</b>${r.submittedAt ? ` • ${escapeHtml(r.submittedAt)}` : ""}</div>
+            </div>
+            <button type="button" class="tbl-btn" style="margin-bottom:0;" onclick="viewPastScheduledScorecard('${safeFk}')">⏳ Result Countdown →</button>
+          </div>`;
+        }
         return `
           <div class="pa-row">
             <div>
@@ -3130,6 +3216,8 @@
       schedMarkedSet = sanitizeMarkMap(rec.markedSet);
       schedSubmitted = true;
       schedAutoSubmitted = !!rec.autoSubmitted;
+      schedSubmitTs = rec.submitTs || rec.submittedTs || Date.now();
+      schedPersonalEndTs = getScheduledExamEndTs(activeExamId, rec) || null;
       schedRestoredFromServer = true;
       schedCloudSummary = {
         correct: Number(rec.correct || 0),
@@ -3138,11 +3226,15 @@
         total: Number(rec.totalQ || activeQIndices.length || 0),
         pct: rec.pct !== undefined ? Number(rec.pct).toFixed(1) : "0.0",
         timeUsedSec: Number(rec.timeUsedSec || 0),
-        submittedAt: rec.submittedAt || ""
+        submittedAt: rec.submittedAt || "",
+        examEndTs: schedPersonalEndTs || 0,
+        batchName: rec.batchName || "",
+        testNo: rec.testNo || ""
       };
       clearInterval(swTicker);
       clearInterval(schedTicker);
       clearInterval(waitingTicker);
+      clearInterval(resultWaitTicker);
       document.getElementById("setStickyBar").classList.add("hidden");
       document.getElementById("setExamScreen").classList.add("hidden");
       document.getElementById("overallScreen").classList.add("hidden");
@@ -3160,6 +3252,7 @@
       clearInterval(lobbyTicker);
       clearInterval(waitingTicker);
       clearInterval(schedTicker);
+      clearInterval(resultWaitTicker);
       scheduledExam = null;
       document.getElementById("headerTitle").textContent = "GDCE / RRB ALP 2026 — Online CBT Examination Portal";
       document.getElementById("headerSub").textContent =
@@ -3533,6 +3626,15 @@
         if (scheduledExam) return;
         if (document.getElementById("startScreen").classList.contains("hidden")) return;
         renderHomeScheduledExams();
+        if (hasLockedHomeHistory) {
+          const stillLocked = Object.values(traineeAttemptedByExam).some(r => {
+            const fk = sanitizeKey(r.examFolder || r.examId);
+            if (fk === "SETWISE_MASTER") return false;
+            const eTs = getScheduledExamEndTs(r.examId || fk, r);
+            return eTs > 0 && Date.now() < eTs;
+          });
+          if (!stillLocked) renderHomeTraineeHistory();
+        }
       }, 1000);
 
       clearInterval(homeSchedSyncTimer);
@@ -4698,6 +4800,8 @@
           startActualTs: schedStartActualTs,
           submitTs: schedSubmitTs,
           personalEndTs: schedPersonalEndTs,
+          examStartTs: scheduledExam ? Number(scheduledExam.s || 0) : 0,
+          examEndTs: scheduledExam ? Number(scheduledExam.e || 0) : Number(schedPersonalEndTs || 0),
           remainingSec: Math.max(0, schedRemainingSec),
           userAnswers: sanitizeAnswersMap(schedUserAnswers),
           markedSet: sanitizeMarkMap(schedMarkedSet),
@@ -4782,6 +4886,7 @@
         schedAutoSubmitted = !!cloudRec.autoSubmitted;
         schedRemainingSec = 0;
         schedRestoredFromServer = true;
+        schedPersonalEndTs = Number(scheduledExam.e || cloudRec.examEndTs || 0);
         schedCloudSummary = {
           correct: Number(cloudRec.correct || 0),
           wrong: Number(cloudRec.wrong || 0),
@@ -4789,7 +4894,10 @@
           total: Number(cloudRec.totalQ || scheduledExam.n || activeQIndices.length),
           pct: cloudRec.pct !== undefined ? Number(cloudRec.pct).toFixed(1) : "0.0",
           timeUsedSec: Number(cloudRec.timeUsedSec || 0),
-          submittedAt: cloudRec.submittedAt || ""
+          submittedAt: cloudRec.submittedAt || "",
+          examEndTs: schedPersonalEndTs,
+          batchName: cloudRec.batchName || (scheduledExam && scheduledExam.bn) || "",
+          testNo: cloudRec.testNo || (scheduledExam && scheduledExam.tn) || ""
         };
         traineeAttemptedByExam[sanitizeKey(activeExamId)] = cloudRec;
         saveSchedSession();
@@ -4805,9 +4913,11 @@
     function enterWaitingRoom() {
       clearInterval(lobbyTicker);
       clearInterval(waitingTicker);
+      clearInterval(resultWaitTicker);
 
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("schedExamScreen").classList.add("hidden");
+      document.getElementById("schedResultWaitScreen").classList.add("hidden");
       document.getElementById("schedResultScreen").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.add("hidden");
       document.getElementById("waitingScreen").classList.remove("hidden");
@@ -4935,8 +5045,10 @@
     function enterSchedWorkspace() {
       clearInterval(lobbyTicker);
       clearInterval(waitingTicker);
+      clearInterval(resultWaitTicker);
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("waitingScreen").classList.add("hidden");
+      document.getElementById("schedResultWaitScreen").classList.add("hidden");
       document.getElementById("schedResultScreen").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.remove("hidden");
       document.getElementById("schedExamScreen").classList.remove("hidden");
@@ -5119,7 +5231,9 @@
     // Handle mobile screen lock / tab switch immediately
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
-      if (scheduledExam && !document.getElementById("waitingScreen").classList.contains("hidden")) {
+      if (!document.getElementById("schedResultWaitScreen").classList.contains("hidden")) {
+        updateResultWaitTick();
+      } else if (scheduledExam && !document.getElementById("waitingScreen").classList.contains("hidden")) {
         updateWaitingCountdownTick();
       } else if (scheduledExam && !document.getElementById("schedExamScreen").classList.contains("hidden") && !schedSubmitted) {
         syncSchedClockTick();
@@ -5133,9 +5247,12 @@
       const ans = countSchedAnswered();
       const total = activeQIndices.length;
       const unans = total - ans;
+      const lockNote = (scheduledExam && Date.now() < scheduledExam.e)
+        ? ` Your Scorecard & Answer Key will unlock automatically once exam time ends at ${formatTimeOnly(scheduledExam.e)}.`
+        : "";
       const msg = unans > 0
-        ? `You have answered ${ans} out of ${total} questions (${unans} unanswered). Submit exam now?`
-        : `You have answered all ${total} questions. Submit exam now?`;
+        ? `You have answered ${ans} out of ${total} questions (${unans} unanswered). Submit exam now?${lockNote}`
+        : `You have answered all ${total} questions. Submit exam now?${lockNote}`;
       openModal("Submit Exam?", msg, "Yes, Submit", "confirm-green", () => finalizeSchedSubmission(false), true);
     }
 
@@ -5190,9 +5307,94 @@
       return { correct, wrong, skipped, total, pct, timeUsedSec, isLegacySummary: false };
     }
 
+    function enterSchedResultWaitScreen(unlockTs) {
+      clearInterval(lobbyTicker);
+      clearInterval(waitingTicker);
+      clearInterval(schedTicker);
+      clearInterval(resultWaitTicker);
+      schedResultUnlockTs = Number(unlockTs);
+
+      ["startScreen", "waitingScreen", "schedExamScreen", "schedResultScreen", "setExamScreen", "overallScreen", "adminScreen"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      document.getElementById("schedStickyBar").classList.add("hidden");
+      document.getElementById("setStickyBar").classList.add("hidden");
+      document.getElementById("schedResultWaitScreen").classList.remove("hidden");
+
+      const totalQ = activeQIndices.length || (schedCloudSummary && schedCloudSummary.total) || (scheduledExam && scheduledExam.n) || 0;
+      const ansCnt = activeQIndices.length > 0
+        ? countSchedAnswered()
+        : (schedCloudSummary ? (Number(schedCloudSummary.correct || 0) + Number(schedCloudSummary.wrong || 0)) : 0);
+      const bnPart = (scheduledExam && scheduledExam.bn) || (schedCloudSummary && schedCloudSummary.batchName) || "";
+      const tnPart = (scheduledExam && scheduledExam.tn) || (schedCloudSummary && schedCloudSummary.testNo) || "";
+      const subParts = [
+        bnPart ? `Batch: ${bnPart}` : "",
+        tnPart ? `Test No.: ${tnPart}` : "",
+        totalQ ? `Attempted: ${ansCnt} / ${totalQ} Questions` : ""
+      ].filter(Boolean);
+
+      document.getElementById("rwExamTitle").textContent = activeExamTitle || (scheduledExam && scheduledExam.t) || "Scheduled CBT Exam";
+      document.getElementById("rwExamSub").textContent = subParts.join(" • ");
+      document.getElementById("rwWindowLine").textContent =
+        `Exam Closing Time: ${formatDateOnly(schedResultUnlockTs)} • ${formatTimeOnly(schedResultUnlockTs)}`;
+
+      const subTimeStr = (schedCloudSummary && schedCloudSummary.submittedAt)
+        ? schedCloudSummary.submittedAt
+        : formatDateTime(schedSubmitTs || Date.now());
+      document.getElementById("rwCandBox").innerHTML =
+        `<div><strong>Name:</strong> ${escapeHtml(candidate.name)} &nbsp;|&nbsp; <strong>CMS ID:</strong> ${escapeHtml(candidate.cmsId)}</div>` +
+        `<div><strong>Division:</strong> ${escapeHtml(candidate.division)} &nbsp;|&nbsp; <strong>Designation:</strong> ${escapeHtml(candidate.designation)} &nbsp;|&nbsp; <strong>Course:</strong> ${escapeHtml(candidate.course)}</div>` +
+        `<div><strong>Submitted At:</strong> ${escapeHtml(subTimeStr)}</div>`;
+
+      const rwToast = document.getElementById("rwToast");
+      if (rwToast) rwToast.textContent = "";
+
+      updateSyncBadgeUI();
+      updateResultWaitTick();
+      resultWaitTicker = setInterval(updateResultWaitTick, 500);
+      window.scrollTo(0, 0);
+    }
+
+    function updateResultWaitTick() {
+      if (!schedResultUnlockTs || document.getElementById("schedResultWaitScreen").classList.contains("hidden")) {
+        clearInterval(resultWaitTicker);
+        return;
+      }
+      const leftSec = Math.ceil((schedResultUnlockTs - Date.now()) / 1000);
+      if (leftSec <= 0) {
+        clearInterval(resultWaitTicker);
+        schedResultUnlockTs = 0;
+        document.getElementById("schedResultWaitScreen").classList.add("hidden");
+        showSchedResultScreen();
+        return;
+      }
+      document.getElementById("rwCountdown").textContent = formatSmartTime(leftSec);
+    }
+
+    function checkSchedResultUnlockNow() {
+      if (!schedResultUnlockTs || Date.now() >= schedResultUnlockTs) {
+        updateResultWaitTick();
+        return;
+      }
+      updateResultWaitTick();
+      const rwToast = document.getElementById("rwToast");
+      if (rwToast) {
+        rwToast.textContent = `⏳ Exam is still live. Result will unlock automatically at ${formatTimeOnly(schedResultUnlockTs)}.`;
+      }
+    }
+
     function showSchedResultScreen() {
+      clearInterval(resultWaitTicker);
+      const lockEndTs = getScheduledExamEndTs(activeExamId, schedCloudSummary);
+      if (lockEndTs > 0 && Date.now() < lockEndTs) {
+        enterSchedResultWaitScreen(lockEndTs);
+        return;
+      }
+
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("waitingScreen").classList.add("hidden");
+      document.getElementById("schedResultWaitScreen").classList.add("hidden");
       document.getElementById("schedStickyBar").classList.add("hidden");
       document.getElementById("schedExamScreen").classList.add("hidden");
       document.getElementById("schedResultScreen").classList.remove("hidden");
@@ -5306,6 +5508,8 @@
         testNo: (scheduledExam && scheduledExam.tn) || "",
         examDate: (scheduledExam && scheduledExam.s) ? formatDateOnly(scheduledExam.s) : formatDateOnly(Date.now()),
         examTime: (scheduledExam && scheduledExam.s && scheduledExam.e) ? formatWindowTimeStr(scheduledExam.s, scheduledExam.e, scheduledExam.m) : "",
+        examStartTs: (scheduledExam && scheduledExam.s) ? Number(scheduledExam.s) : 0,
+        examEndTs: (scheduledExam && scheduledExam.e) ? Number(scheduledExam.e) : Number(schedPersonalEndTs || 0),
         name: candidate.name,
         cmsId: candidate.cmsId,
         division: candidate.division,
@@ -5347,7 +5551,7 @@
       } else if (lastSyncState === "error") {
         html = `<button type="button" class="sync-pill sync-err" onclick="retryLastCloudSync()">⚠️ Cloud Sync Failed — Tap to Retry</button>`;
       }
-      ["syncBadgeBox", "setSyncStatus", "ovSyncStatus"].forEach(id => {
+      ["syncBadgeBox", "rwSyncBadgeBox", "setSyncStatus", "ovSyncStatus"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = html;
       });
@@ -5902,6 +6106,7 @@
         ["setExam", "setExamScreen"],
         ["overall", "overallScreen"],
         ["schedExam", "schedExamScreen"],
+        ["schedResultWait", "schedResultWaitScreen"],
         ["schedResult", "schedResultScreen"]
       ];
       adminPrevView = "start";
@@ -5959,6 +6164,9 @@
       } else if (adminPrevView === "schedExam") {
         document.getElementById("schedStickyBar").classList.remove("hidden");
         document.getElementById("schedExamScreen").classList.remove("hidden");
+      } else if (adminPrevView === "schedResultWait") {
+        document.getElementById("schedResultWaitScreen").classList.remove("hidden");
+        updateResultWaitTick();
       } else if (adminPrevView === "schedResult") {
         document.getElementById("schedResultScreen").classList.remove("hidden");
       } else if (adminPrevView === "waiting") {
